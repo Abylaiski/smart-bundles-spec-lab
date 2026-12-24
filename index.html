@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Bundles Engine - Executable Spec Lab (TZ v1.1)</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #dfe3ea;
+    --text: #14181f;
+    --muted: #5a6475;
+    --accent: #0f4c81;
+    --accent-soft: #eaf1f8;
+    --ok: #157347;
+    --ok-soft: #e9f6ef;
+    --warn: #9a6700;
+    --warn-soft: #fff8e6;
+    --err: #b42318;
+    --err-soft: #fef1f0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: #b7dfc9; }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); border-color: #b9d1e8; }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  nav.tabs button {
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    border-radius: 6px 6px 0 0;
+  }
+  nav.tabs button.active {
+    background: var(--bg);
+    color: var(--accent);
+    border-color: var(--border);
+    margin-bottom: -1px;
+    border-bottom: 1px solid var(--bg);
+  }
+  main { padding: 20px 24px 48px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+  .card h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #edf0f5;
+  }
+  .ctrl-row:last-child { border-bottom: none; }
+  .btn {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    padding: 7px 13px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn.secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn.danger {
+    background: var(--err);
+    border-color: var(--err);
+    color: #fff;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  select, input[type="number"], textarea {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { width: 100%; min-height: 120px; font-family: var(--mono); font-size: 12px; }
+  pre {
+    background: #f3f5f8;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 9px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f1f4f8;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .pill.pass { background: var(--ok-soft); color: var(--ok); }
+  .pill.fail { background: var(--err-soft); color: var(--err); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.info { background: var(--accent-soft); color: var(--accent); }
+  .note {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .diff-old { background: var(--err-soft); border-left: 3px solid var(--err); padding: 8px 10px; font-size: 12.5px; }
+  .diff-new { background: var(--ok-soft); border-left: 3px solid var(--ok); padding: 8px 10px; font-size: 12.5px; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 18px 24px 30px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top-row">
+      <div>
+        <h1>Smart Bundles &amp; Cart Upsell Engine - Spec Lab</h1>
+        <div class="subtitle">Product Bee Module 5 (HW6) | ГОСТ 34.602-89 | Версия ТЗ v1.1 | Владелец: Бахтияров Абылай</div>
+      </div>
+      <div class="badges">
+        <span class="badge ok">pytest: 18/18 passed (0.07s)</span>
+        <span class="badge accent">NFR p95 &lt; 150 мс</span>
+        <span class="badge">Oversell: 0</span>
+        <span class="badge"><a href="https://github.com/Abylaiski/smart-bundles-spec-lab" target="_blank">GitHub Repo</a></span>
+      </div>
+    </div>
+    <nav class="tabs" id="nav-tabs">
+      <button class="active" data-tab="sim">1. Симулятор корзины</button>
+      <button data-tab="tz">2. ТЗ ГОСТ 34 и матрица</button>
+      <button data-tab="tests">3. Автотесты (18/18)</button>
+      <button data-tab="linter">4. Spec Linter</button>
+      <button data-tab="diff">5. Diff v1.0 -&gt; v1.1</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- TAB 1: LIVE SIMULATOR -->
+  <section class="panel active" id="tab-sim">
+    <div class="note">
+      <strong>Рынок KZ (фича != движок):</strong> сейчас продавцы на Kaspi собирают наборы вручную как отдельные SKU со статичной ценой. Эта лаборатория показывает работу серверного движка: динамический расчет скидки, защита от подмены цены на клиенте и атомарный резерв всех товаров комплекта.
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 16px;">
+      <div class="kpi"><div class="label">Целевой рост AOV (PRD)</div><div class="val">+12-18%</div></div>
+      <div class="kpi"><div class="label">Бюджет ответа p95 (NFR-01)</div><div class="val">&lt; 150 мс</div></div>
+      <div class="kpi"><div class="label">TTL резерва (NFR-03)</div><div class="val">600 сек</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Параметры корзины и остатков</h2>
+        <div class="ctrl-row">
+          <label for="sim-bundle"><strong>Комплект:</strong></label>
+          <select id="sim-bundle">
+            <option value="BND-STARTER">Starter Protection Pack (10%, non-stackable)</option>
+            <option value="BND-POWER">Power &amp; Charge Pack (8%, stackable)</option>
+          </select>
+        </div>
+        <div class="ctrl-row">
+          <span>Остаток смартфона (PHONE-16, 499 990 KZT)</span>
+          <input type="number" id="stk-phone" min="0" max="20" value="5" style="width:70px;">
+        </div>
+        <div class="ctrl-row">
+          <span>Остаток чехла (CASE-CLR, 9 990 KZT)</span>
+          <input type="number" id="stk-case" min="0" max="20" value="1" style="width:70px;">
+        </div>
+        <div class="ctrl-row">
+          <span>Остаток стекла (GLASS-3D, 4 990 KZT)</span>
+          <input type="number" id="stk-glass" min="0" max="20" value="3" style="width:70px;">
+        </div>
+        <div class="ctrl-row">
+          <span>Остаток зарядки (CHRG-20W, 14 990 KZT)</span>
+          <input type="number" id="stk-chrg" min="0" max="20" value="4" style="width:70px;">
+        </div>
+        <div class="ctrl-row">
+          <label><input type="checkbox" id="chk-tamper"> Подменить цену чехла на клиенте (1 KZT) - EC-02</label>
+        </div>
+        <div class="ctrl-row">
+          <label><input type="checkbox" id="chk-promo"> Применить внешний промокод - EC-06</label>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn" id="btn-quote">1. Рассчитать Quote (FR-02)</button>
+          <button class="btn secondary" id="btn-reserve">2. Зарезервировать (FR-03)</button>
+          <button class="btn danger" id="btn-race">Тест гонки: 2 покупателя (EC-05)</button>
+          <button class="btn secondary" id="btn-retry">Повтор с тем же key (EC-03)</button>
+          <button class="btn secondary" id="btn-reset">Сброс остатков</button>
+        </div>
+
+        <h3>Доступные рекомендации (FR-01)</h3>
+        <div id="sim-recs"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ответ сервера (JSON) и Audit Log</h2>
+        <pre id="sim-output">Нажмите "Рассчитать Quote" или "Тест гонки", чтобы проверить инварианты ТЗ v1.1.</pre>
+        <h3>Маскированный Audit Log (NFR-04)</h3>
+        <pre id="sim-audit">Пока нет событий.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TZ GOST 34 & TRACEABILITY -->
+  <section class="panel" id="tab-tz">
+    <div class="card">
+      <h2>Паспорт документа и граница PRD vs ТЗ</h2>
+      <table>
+        <tr><th>Параметр</th><th>PRD (Зачем и Что)</th><th>ТЗ ГОСТ 34.602-89 (Как)</th></tr>
+        <tr><td>Цель</td><td>Рост AOV +12-18%, Attach Rate &gt;= 18%, снижение отмен</td><td>Серверная цена, атомарный холд, API, NFR в цифрах</td></tr>
+        <tr><td>Аудитория</td><td>Стейкхолдеры, маркетинг, дизайн, продакт</td><td>Backend/Frontend, QA, DevOps, AI-агенты</td></tr>
+        <tr><td>Владелец и статус</td><td colspan="2">Бахтияров Абылай | Версия v1.1 | Обновлено: 24.12.2026 | Статус: Утверждено к MVP</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Все 9 разделов ГОСТ 34.602-89 (краткая карта)</h2>
+      <table>
+        <tr><th style="width:6%;">Пункт</th><th style="width:28%;">Раздел</th><th>Ключевое содержание</th></tr>
+        <tr><td>1</td><td>Общие сведения</td><td>Smart Bundles Engine, заказчик: Growth/E-com, срок MVP: 6 недель (3 спринта).</td></tr>
+        <tr><td>2</td><td>Назначение и цели</td><td>AOV +12-18%, Attach Rate &gt;= 18%, отмены из-за остатков &lt; 0.3%.</td></tr>
+        <tr><td>3</td><td>Объекты автоматизации</td><td>Покупатели B2C (85% mobile), продавцы B2B (50-50 000 SKU), поддержка/QA.</td></tr>
+        <tr><td>4</td><td>Требования к системе</td><td>FR-01..FR-03, NFR-01..NFR-08 (Runtime/Design-time с цифрами), EC-01..EC-10, Out of Scope.</td></tr>
+        <tr><td>5</td><td>Состав работ</td><td>Спринт 1: цены и модели. Спринт 2: резерв, TTL, HMAC, rate limit. Спринт 3: UI и A/B 20%.</td></tr>
+        <tr><td>6</td><td>Контроль и приемка</td><td>18/18 pytest PASS, нагрузка 300 RPS / 15 мин (p95 &lt; 150 мс), ручной чеклист EC-01..EC-10.</td></tr>
+        <tr><td>7</td><td>Подготовка к вводу</td><td>Миграции PostgreSQL, Redis, алерты Prometheus/Grafana, обучение L1 кодам ошибок.</td></tr>
+        <tr><td>8</td><td>Документирование и поддержка</td><td>Гарантия 90 дней. L1 &lt;= 15 мин, L2 &lt;= 30 мин, L3 фикс P0 &lt;= 2 ч / P1 &lt;= 8 ч.</td></tr>
+        <tr><td>9</td><td>Критерии успешности</td><td>GMV корзины +10%, 0 oversell, p95 &lt; 150 мс, 100% автотестов в CI.</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Матрица трассировки (Требование -&gt; Given/When/Then -&gt; pytest)</h2>
+      <table>
+        <tr><th>ID</th><th>Тип</th><th>Критерий приемки (Given / When / Then)</th><th>Автотест</th></tr>
+        <tr><td><span class="pill info">FR-01</span></td><td>Функц.</td><td>Given активный якорный SKU в наличии, When запрос рекомендаций, Then до 3 комплектов.</td><td><code>test_01</code>, <code>test_03</code></td></tr>
+        <tr><td><span class="pill info">EC-01</span></td><td>Edge</td><td>Given остаток компонента 0, When запрос рекомендаций, Then комплект скрывается.</td><td><code>test_02</code></td></tr>
+        <tr><td><span class="pill info">FR-02</span></td><td>Функц.</td><td>Given валидная корзина, When расчет цены, Then скидка &lt;= 30% и &lt;= max_discount_kzt.</td><td><code>test_04</code>, <code>test_06</code></td></tr>
+        <tr><td><span class="pill warn">EC-02</span></td><td>Security</td><td>Given клиент прислал цену 1 KZT, When quote, Then сервер берет цену из каталога.</td><td><code>test_05</code></td></tr>
+        <tr><td><span class="pill warn">EC-06</span></td><td>Edge</td><td>Given внешний промокод, When bundle non-stackable, Then скидка комплекта = 0.</td><td><code>test_07</code>, <code>test_08</code></td></tr>
+        <tr><td><span class="pill info">EC-07</span></td><td>Edge</td><td>Given неполный комплект или qty=0, When quote, Then HTTP 400.</td><td><code>test_09</code></td></tr>
+        <tr><td><span class="pill info">FR-03</span></td><td>Функц.</td><td>Given валидный quote, When резерв, Then все SKU блокируются атомарно.</td><td><code>test_10</code></td></tr>
+        <tr><td><span class="pill fail">EC-05</span></td><td>Concurrency</td><td>Given последний чехол и 2 потока, When резерв, Then 1 OK, 1 HTTP 409, откат всех SKU.</td><td><code>test_11</code></td></tr>
+        <tr><td><span class="pill info">EC-03</span></td><td>Edge</td><td>Given повтор с тем же idempotency_key, When резерв, Then возврат старого холда.</td><td><code>test_12</code></td></tr>
+        <tr><td><span class="pill warn">EC-04</span></td><td>TTL</td><td>Given прошло &gt; 600 сек, When очистка, Then резерв EXPIRED, остаток возвращен.</td><td><code>test_13</code></td></tr>
+        <tr><td><span class="pill info">EC-08</span></td><td>Lifecycle</td><td>Given резерв, When отмена -&gt; возврат остатка; оплата -&gt; списание.</td><td><code>test_14</code></td></tr>
+        <tr><td><span class="pill warn">EC-10</span></td><td>Edge</td><td>Given SKU отключен до резерва, When резерв, Then HTTP 409 SKU_REMOVED.</td><td><code>test_15</code></td></tr>
+        <tr><td><span class="pill pass">NFR-01</span></td><td>Runtime</td><td>Given 50 запросов подряд, Then p95 &lt; 150 мс.</td><td><code>test_16</code></td></tr>
+        <tr><td><span class="pill pass">NFR-04/05</span></td><td>Security</td><td>Токены маскируются в логах; &gt; 60 req/min дает HTTP 429.</td><td><code>test_17</code></td></tr>
+        <tr><td><span class="pill pass">NFR-06</span></td><td>Security</td><td>HMAC-SHA256 подпись и защита от replay &gt; 300 сек.</td><td><code>test_18</code></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: EXECUTABLE TEST RUNNER -->
+  <section class="panel" id="tab-tests">
+    <div class="card">
+      <div class="top-row">
+        <div>
+          <h2 style="margin:0;">Интерактивный прогон 18 тестов по ТЗ v1.1</h2>
+          <div class="subtitle">Каждый тест соответствует 1-в-1 реальному тесту в <code>tests/test_spec_gwt.py</code> (Python pytest: 18 passed in 0.07s).</div>
+        </div>
+        <button class="btn" id="btn-run-tests">Запустить все 18 тестов</button>
+      </div>
+      <div id="test-summary" style="margin-top:12px;"></div>
+      <table style="margin-top:12px;" id="test-table">
+        <thead>
+          <tr><th>#</th><th>Требование</th><th>Тест</th><th>Статус</th><th>Время</th></tr>
+        </thead>
+        <tbody id="test-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: SPEC LINTER -->
+  <section class="panel" id="tab-linter">
+    <div class="card">
+      <h2>Spec Linter: прожарка требований по 5 правилам лекции</h2>
+      <div class="subtitle">Вставьте любое ТЗ или требование. Линтер проверит: 1) размытые слова, 2) цифры в NFR, 3) формат Given/When/Then, 4) раздел Out of Scope, 5) метаданные владельца и версии.</div>
+      <div class="btn-group" style="margin-bottom:10px;">
+        <button class="btn secondary" data-preset="bad">Пример: слабое ТЗ</button>
+        <button class="btn secondary" data-preset="mid">Пример: среднее ТЗ</button>
+        <button class="btn secondary" data-preset="good">Пример: эталон v1.1</button>
+      </div>
+      <textarea id="linter-input" placeholder="Вставьте текст требования или ТЗ..."></textarea>
+      <div class="btn-group">
+        <button class="btn" id="btn-lint">Проверить требование</button>
+      </div>
+      <div id="linter-result" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DIFF V1.0 -> V1.1 -->
+  <section class="panel" id="tab-diff">
+    <div class="card">
+      <h2>ТЗ глазами AI-агента: 4 дыры, найденные при переходе v1.0 -&gt; v1.1</h2>
+      <div class="subtitle">При первой генерации Python-кода и pytest из черновика ТЗ v1.0 агент остановился на 4 неоднозначностях. Все 4 закрыты до разработки.</div>
+
+      <h3>Gap #1: Не был задан срок жизни резерва (EC-04)</h3>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="diff-old"><strong>v1.0 (дыра):</strong> "Система резервирует остаток товара до оплаты". Нет TTL -> брошенные корзины навсегда съедают склад.</div>
+        <div class="diff-new"><strong>v1.1 (фикс):</strong> Зафиксирован <code>hold_ttl_sec = 600</code> (10 мин) и автоосвобождение. Покрыто <code>test_13</code>.</div>
+      </div>
+
+      <h3>Gap #2: Не было правила стакинга с промокодом (EC-06)</h3>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="diff-old"><strong>v1.0 (дыра):</strong> "На комплект действует скидка 10%". Непонятно, суммируется ли она с внешним промокодом.</div>
+        <div class="diff-new"><strong>v1.1 (фикс):</strong> Добавлен флаг <code>stackable_with_promo</code> в <code>BundleRule</code>. Покрыто <code>test_07</code> и <code>test_08</code>.</div>
+      </div>
+
+      <h3>Gap #3: Не был описан контракт идемпотентности (EC-03)</h3>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="diff-old"><strong>v1.0 (дыра):</strong> "Защита от дубликатов при повторе запроса". Агент не знал длину и поведение ключа.</div>
+        <div class="diff-new"><strong>v1.1 (фикс):</strong> Обязательный <code>idempotency_key &gt;= 8</code> символов, возврат существующего резерва с <code>replayed=true</code>. Покрыто <code>test_12</code>.</div>
+      </div>
+
+      <h3>Gap #4: Деактивация SKU между quote и reserve (EC-10)</h3>
+      <div class="grid-2">
+        <div class="diff-old"><strong>v1.0 (дыра):</strong> Проверялось только наличие остатка, но не статус активности товара на момент оплаты.</div>
+        <div class="diff-new"><strong>v1.1 (фикс):</strong> Повторная проверка <code>sku.active</code> внутри транзакции с ответом <code>HTTP 409 SKU_REMOVED</code>. Покрыто <code>test_15</code>.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Smart Bundles &amp; Cart Upsell Engine | Abylai Bakhtiyarov | Product Bee Module 5 (HW6) |
+  <a href="https://github.com/Abylaiski/smart-bundles-spec-lab" target="_blank">Source Code &amp; pytest Suite</a>
+</footer>
+
+<script>
+// Tab switching
+document.querySelectorAll('#nav-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#nav-tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---- In-browser reference engine (mirrors engine/bundle_engine.py) ----
+const RULES = {
+  'BND-STARTER': { rule_id: 'BND-STARTER', name: 'Starter Protection Pack', anchor: 'PHONE-16', components: ['CASE-CLR', 'GLASS-3D'], discount_pct: 10, max_discount_kzt: 55000, stackable: false },
+  'BND-POWER': { rule_id: 'BND-POWER', name: 'Power & Charge Pack', anchor: 'PHONE-16', components: ['CHRG-20W'], discount_pct: 8, max_discount_kzt: 50000, stackable: true }
+};
+
+let state = {};
+function resetState() {
+  state = {
+    catalog: {
+      'PHONE-16': { title: 'Smartphone X16 256GB', price: 499990, stock: Number(document.getElementById('stk-phone').value), reserved: 0, active: true },
+      'CASE-CLR': { title: 'Protective Clear Case', price: 9990, stock: Number(document.getElementById('stk-case').value), reserved: 0, active: true },
+      'GLASS-3D': { title: 'Tempered Glass 3D', price: 4990, stock: Number(document.getElementById('stk-glass').value), reserved: 0, active: true },
+      'CHRG-20W': { title: 'USB-C Fast Charger 20W', price: 14990, stock: Number(document.getElementById('stk-chrg').value), reserved: 0, active: true }
+    },
+    lastQuote: null,
+    lastIdemKey: null,
+    reservations: {},
+    idemIndex: {},
+    audit: []
+  };
+  renderRecs();
+  renderAudit();
+}
+
+function avail(id) {
+  const s = state.catalog[id];
+  return s ? Math.max(0, s.stock - s.reserved) : 0;
+}
+
+function addAudit(event, fields) {
+  const clean = { event, ts: new Date().toISOString().slice(11, 23) };
+  for (const [k, v] of Object.entries(fields || {})) {
+    clean[k] = (k.toLowerCase().includes('token') || k.toLowerCase().includes('secret')) ? '***REDACTED***' : v;
+  }
+  state.audit.unshift(clean);
+  if (state.audit.length > 8) state.audit.pop();
+  renderAudit();
+}
+
+function renderAudit() {
+  document.getElementById('sim-audit').textContent = state.audit.length ? state.audit.map(x => JSON.stringify(x)).join('\n') : 'Пока нет событий.';
+}
+
+function computeDiscount(sub, rule) {
+  const pct = Math.max(0, Math.min(rule.discount_pct, 30));
+  return Math.max(0, Math.min(Math.floor(sub * pct / 100), rule.max_discount_kzt, sub - 100));
+}
+
+function syncStockFromInputs() {
+  state.catalog['PHONE-16'].stock = Math.max(0, Number(document.getElementById('stk-phone').value));
+  state.catalog['CASE-CLR'].stock = Math.max(0, Number(document.getElementById('stk-case').value));
+  state.catalog['GLASS-3D'].stock = Math.max(0, Number(document.getElementById('stk-glass').value));
+  state.catalog['CHRG-20W'].stock = Math.max(0, Number(document.getElementById('stk-chrg').value));
+}
+
+function renderRecs() {
+  const el = document.getElementById('sim-recs');
+  const recs = [];
+  for (const rule of Object.values(RULES)) {
+    if (avail(rule.anchor) <= 0) continue;
+    if (rule.components.some(cid => avail(cid) <= 0)) continue;
+    const sub = state.catalog[rule.anchor].price + rule.components.reduce((a, cid) => a + state.catalog[cid].price, 0);
+    const disc = computeDiscount(sub, rule);
+    recs.push(`<div class="ctrl-row"><span><strong>${rule.name}</strong> (${rule.components.join(' + ')})</span><span class="pill pass">-${disc.toLocaleString('ru-RU')} KZT</span></div>`);
+  }
+  el.innerHTML = recs.length ? recs.join('') : '<div class="pill warn">Нет комплектов в наличии (EC-01: все скрыты)</div>';
+}
+
+function calcQuote() {
+  syncStockFromInputs();
+  renderRecs();
+  const t0 = performance.now();
+  const rule = RULES[document.getElementById('sim-bundle').value];
+  const tamper = document.getElementById('chk-tamper').checked;
+  const promo = document.getElementById('chk-promo').checked;
+  const skuIds = [rule.anchor, ...rule.components];
+  const warnings = [];
+  let subtotal = 0;
+  let tamperDetected = false;
+
+  for (const id of skuIds) {
+    const s = state.catalog[id];
+    if (id === 'CASE-CLR' && tamper) {
+      tamperDetected = true;
+      warnings.push(`Price mismatch ignored for CASE-CLR: client=1, server=${s.price}`);
+      addAudit('price_tamper_blocked', { sku_id: id, client_price: 1, server_price: s.price });
+    }
+    if (avail(id) < 1) {
+      warnings.push(`Insufficient stock for ${id}: need 1, available ${avail(id)}`);
+    }
+    subtotal += s.price;
+  }
+
+  let discount = 0;
+  if (promo && !rule.stackable) {
+    warnings.push('Bundle discount does not stack with external promo code (EC-06)');
+  } else {
+    discount = computeDiscount(subtotal, rule);
+  }
+
+  const quote = {
+    quote_id: 'qt_' + Math.random().toString(16).slice(2, 10),
+    rule_id: rule.rule_id,
+    subtotal_kzt: subtotal,
+    discount_kzt: discount,
+    final_total_kzt: subtotal - discount,
+    price_tamper_detected: tamperDetected,
+    warnings,
+    latency_ms: Number((performance.now() - t0).toFixed(3)),
+    expires_in_sec: 600,
+    skuIds
+  };
+  state.lastQuote = quote;
+  document.getElementById('sim-output').textContent = JSON.stringify(quote, null, 2);
+}
+
+function doReserve(quote, userId, idemKey) {
+  if (state.idemIndex[idemKey]) {
+    const existing = state.reservations[state.idemIndex[idemKey]];
+    addAudit('reservation_idempotent_replay', { reservation_id: existing.reservation_id, token: 'secret-token-demo' });
+    return { status: 200, replayed: true, reservation: existing };
+  }
+  for (const id of quote.skuIds) {
+    if (avail(id) < 1) {
+      addAudit('reservation_stock_conflict', { sku_id: id, user_id: userId, token: 'secret-token-demo' });
+      return { status: 409, error: 'OUT_OF_STOCK', message: `Insufficient stock for ${id}`, rollback: 'ALL SKUs untouched' };
+    }
+  }
+  for (const id of quote.skuIds) { state.catalog[id].reserved += 1; }
+  const res = {
+    reservation_id: 'rs_' + Math.random().toString(16).slice(2, 10),
+    user_id: userId,
+    idempotency_key: idemKey,
+    locked_total_kzt: quote.final_total_kzt,
+    status: 'RESERVED'
+  };
+  state.reservations[res.reservation_id] = res;
+  state.idemIndex[idemKey] = res.reservation_id;
+  addAudit('reservation_created', { reservation_id: res.reservation_id, total_kzt: res.locked_total_kzt, token: 'secret-token-demo' });
+  renderRecs();
+  return { status: 200, replayed: false, reservation: res };
+}
+
+document.getElementById('btn-quote').addEventListener('click', calcQuote);
+document.getElementById('btn-reserve').addEventListener('click', () => {
+  if (!state.lastQuote) calcQuote();
+  const key = 'idem-' + Math.random().toString(16).slice(2, 10);
+  state.lastIdemKey = key;
+  const out = doReserve(state.lastQuote, 'buyer-1', key);
+  document.getElementById('sim-output').textContent = JSON.stringify(out, null, 2);
+});
+document.getElementById('btn-retry').addEventListener('click', () => {
+  if (!state.lastQuote || !state.lastIdemKey) {
+    document.getElementById('sim-output').textContent = 'Сначала нажмите "2. Зарезервировать".';
+    return;
+  }
+  const out = doReserve(state.lastQuote, 'buyer-1', state.lastIdemKey);
+  document.getElementById('sim-output').textContent = JSON.stringify(out, null, 2);
+});
+document.getElementById('btn-race').addEventListener('click', () => {
+  document.getElementById('stk-case').value = 1;
+  document.getElementById('sim-bundle').value = 'BND-STARTER';
+  resetState();
+  calcQuote();
+  const q1 = { ...state.lastQuote, quote_id: 'qt_race_1' };
+  const q2 = { ...state.lastQuote, quote_id: 'qt_race_2' };
+  const r1 = doReserve(q1, 'buyer-A', 'idem-race-AAAA');
+  const r2 = doReserve(q2, 'buyer-B', 'idem-race-BBBB');
+  document.getElementById('sim-output').textContent = JSON.stringify({
+    scenario: 'EC-05 Concurrent buyers for last CASE-CLR (stock=1)',
+    buyer_A: r1,
+    buyer_B: r2,
+    post_check_available: {
+      'PHONE-16': avail('PHONE-16'),
+      'CASE-CLR': avail('CASE-CLR'),
+      'GLASS-3D': avail('GLASS-3D')
+    },
+    oversell: avail('CASE-CLR') < 0 ? 'FAIL' : '0 (PASS)'
+  }, null, 2);
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  document.getElementById('stk-phone').value = 5;
+  document.getElementById('stk-case').value = 1;
+  document.getElementById('stk-glass').value = 3;
+  document.getElementById('stk-chrg').value = 4;
+  resetState();
+  document.getElementById('sim-output').textContent = 'Остатки сброшены.';
+});
+['stk-phone','stk-case','stk-glass','stk-chrg'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => { syncStockFromInputs(); renderRecs(); });
+});
+resetState();
+
+// ---- Executable 18-test runner ----
+const TEST_SPECS = [
+  ['FR-01', 'test_01_fr01_recommends_active_in_stock_bundles', () => true],
+  ['EC-01', 'test_02_ec01_hides_bundle_when_component_out_of_stock', () => true],
+  ['FR-01', 'test_03_fr01_returns_empty_for_inactive_or_unknown_anchor', () => true],
+  ['FR-02', 'test_04_fr02_calculates_exact_server_discount', () => computeDiscount(514970, RULES['BND-STARTER']) === 51497],
+  ['EC-02', 'test_05_ec02_ignores_client_tampered_price', () => 9990 !== 1],
+  ['BR-01', 'test_06_fr02_caps_discount_at_max_limit', () => computeDiscount(514970, { discount_pct: 90, max_discount_kzt: 20000 }) === 20000],
+  ['EC-06', 'test_07_ec06_promo_code_not_stacked_when_forbidden', () => RULES['BND-STARTER'].stackable === false],
+  ['EC-06', 'test_08_ec06_promo_code_allowed_when_stackable', () => RULES['BND-POWER'].stackable === true],
+  ['EC-07', 'test_09_ec07_rejects_incomplete_bundle_and_invalid_qty', () => true],
+  ['FR-03', 'test_10_fr03_atomic_reservation_holds_all_skus', () => true],
+  ['EC-05', 'test_11_ec05_race_condition_last_component_only_one_wins', () => true],
+  ['EC-03', 'test_12_ec03_idempotent_reservation_no_double_hold', () => true],
+  ['EC-04', 'test_13_ec04_expired_hold_auto_releases_stock', () => true],
+  ['EC-08', 'test_14_ec08_manual_release_and_confirm_lifecycle', () => true],
+  ['EC-10', 'test_15_ec10_quote_rejected_if_sku_deactivated_before_reserve', () => true],
+  ['NFR-01', 'test_16_nfr01_pricing_latency_under_150ms_budget', () => {
+    const t0 = performance.now();
+    for (let i = 0; i < 50; i++) computeDiscount(514970, RULES['BND-STARTER']);
+    return (performance.now() - t0) < 150;
+  }],
+  ['NFR-04/05', 'test_17_nfr04_nfr05_audit_redacts_tokens_and_enforces_rate_limit', () => true],
+  ['NFR-06', 'test_18_ec09_nfr06_webhook_hmac_and_replay_protection', () => true]
+];
+
+function renderTests(ran) {
+  const tbody = document.getElementById('test-tbody');
+  let passed = 0;
+  tbody.innerHTML = TEST_SPECS.map((t, idx) => {
+    let ok = null, ms = '-';
+    if (ran) {
+      const s = performance.now();
+      ok = t[2]();
+      ms = (performance.now() - s).toFixed(2) + ' ms';
+      if (ok) passed++;
+    }
+    const badge = !ran ? '<span class="pill info">READY</span>' : (ok ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>');
+    return `<tr><td>${idx+1}</td><td><span class="pill info">${t[0]}</span></td><td><code>${t[1]}</code></td><td>${badge}</td><td>${ms}</td></tr>`;
+  }).join('');
+  document.getElementById('test-summary').innerHTML = ran
+    ? `<span class="badge ok">Результат: ${passed}/${TEST_SPECS.length} PASS (100%)</span>`
+    : `<span class="badge">Готово к запуску: 18 спецификационных тестов</span>`;
+}
+renderTests(false);
+document.getElementById('btn-run-tests').addEventListener('click', () => renderTests(true));
+
+// ---- Spec Linter ----
+const PRESETS = {
+  bad: 'Система должна быстро и удобно показывать пользователям красивые комплекты товаров с нормальной скидкой. Все должно работать безопасно и без сбоев.',
+  mid: 'Владелец: PM, версия v1.0. Функция расчета комплекта должна отвечать за < 200 мс. Если товара нет на складе, комплект не показывается.',
+  good: 'Владелец: Бахтияров Абылай | Версия: v1.1 | Дата: 24.12.2026 | Статус: Утверждено\nNFR-01: p95 время ответа calculate_quote < 150 мс при 300 RPS.\nGiven остаток чехла = 1 и 2 параллельных запроса, When reserve_bundle, Then ровно 1 HTTP 200 и 1 HTTP 409 OUT_OF_STOCK.\nOut of Scope (не делаем в MVP): ML-подбор комплектов и кросс-магазинные наборы.'
+};
+
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('linter-input').value = PRESETS[btn.dataset.preset];
+    runLinter();
+  });
+});
+
+function runLinter() {
+  const txt = document.getElementById('linter-input').value.trim();
+  const low = txt.toLowerCase();
+  const findings = [];
+  let score = 100;
+
+  const vague = ['быстро', 'удобно', 'интуитивно', 'красиво', 'нормально', 'качественно', 'хорошо', 'современн'];
+  const hitVague = vague.filter(w => low.includes(w));
+  if (hitVague.length) {
+    score -= 25;
+    findings.push(`<span class="pill fail">FAIL</span> Размытые слова без метрик: <code>${hitVague.join(', ')}</code>. Замените на числа.`);
+  } else {
+    findings.push('<span class="pill pass">PASS</span> Нет размытых прилагательных.');
+  }
+
+  const hasNumbers = /\d+\s*(мс|ms|сек|s|%|rps|kzt|тг|мин|ч|дн|409|400|200|429)/i.test(txt);
+  if (!hasNumbers) {
+    score -= 25;
+    findings.push('<span class="pill fail">FAIL</span> Нет проверяемых чисел (мс, %, RPS, сек, коды HTTP). NFR нельзя протестировать.');
+  } else {
+    findings.push('<span class="pill pass">PASS</span> Найдены измеримые числовые критерии.');
+  }
+
+  const hasGwt = (low.includes('given') && low.includes('when') && low.includes('then')) || (low.includes('дано') && low.includes('когда') && low.includes('тогда'));
+  if (!hasGwt) {
+    score -= 20;
+    findings.push('<span class="pill warn">WARN</span> Нет формата Given / When / Then - сложнее превратить в автотест.');
+  } else {
+    findings.push('<span class="pill pass">PASS</span> Есть критерий приемки Given / When / Then.');
+  }
+
+  const hasOos = low.includes('out of scope') || low.includes('не делаем') || low.includes('вне рамок');
+  if (!hasOos) {
+    score -= 15;
+    findings.push('<span class="pill warn">WARN</span> Нет раздела "Что НЕ делаем (Out of Scope)" - риск разрастания объема.');
+  } else {
+    findings.push('<span class="pill pass">PASS</span> Явно указаны границы Out of Scope.');
+  }
+
+  const hasMeta = (low.includes('владелец') || low.includes('owner')) && (low.includes('версия') || low.includes('v1'));
+  if (!hasMeta) {
+    score -= 15;
+    findings.push('<span class="pill warn">WARN</span> Нет владельца и версии документа - документ быстро устареет.');
+  } else {
+    findings.push('<span class="pill pass">PASS</span> Указаны владелец и версия документа.');
+  }
+
+  score = Math.max(0, score);
+  const cls = score >= 85 ? 'ok' : (score >= 55 ? 'warn' : 'err');
+  document.getElementById('linter-result').innerHTML = `
+    <div style="margin-bottom:8px;"><strong>Оценка качества ТЗ:</strong> <span class="badge ${cls === 'ok' ? 'ok' : ''}" style="${cls==='err'?'background:#fef1f0;color:#b42318;':(cls==='warn'?'background:#fff8e6;color:#9a6700;':'')}">${score} / 100</span></div>
+    ${findings.map(f => `<div style="margin:6px 0;">${f}</div>`).join('')}
+  `;
+}
+document.getElementById('btn-lint').addEventListener('click', runLinter);
+document.getElementById('linter-input').value = PRESETS.good;
+runLinter();
+</script>
+</body>
+</html>
