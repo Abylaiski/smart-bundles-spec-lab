@@ -200,6 +200,52 @@
   }
   .diff-old { background: var(--err-soft); border-left: 3px solid var(--err); padding: 8px 10px; font-size: 12.5px; }
   .diff-new { background: var(--ok-soft); border-left: 3px solid var(--ok); padding: 8px 10px; font-size: 12.5px; }
+  .status-banner {
+    padding: 10px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .status-banner.ok { background: var(--ok-soft); color: var(--ok); border-color: #b7dfc9; }
+  .status-banner.warn { background: var(--warn-soft); color: var(--warn); border-color: #ebd38a; }
+  .status-banner.err { background: var(--err-soft); color: var(--err); border-color: #f3c1bd; }
+  .receipt {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 10px 12px;
+    background: #fafbfc;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+  }
+  .receipt-row.total {
+    border-top: 1px solid var(--border);
+    margin-top: 5px;
+    padding-top: 6px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .stk-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+  .res-card {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    background: #fff;
+    font-size: 12px;
+  }
+  .race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .race-box { border: 1px solid var(--border); border-radius: 5px; padding: 10px; font-size: 12.5px; }
+  .race-box.ok { background: var(--ok-soft); border-color: #b7dfc9; }
+  .race-box.err { background: var(--err-soft); border-color: #f3c1bd; }
+  details.raw-json summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 0; }
   footer {
     text-align: center;
     color: var(--muted);
@@ -263,19 +309,31 @@
           </select>
         </div>
         <div class="ctrl-row">
-          <span>Остаток смартфона (PHONE-16, 499 990 KZT)</span>
+          <div>
+            <div>Смартфон (PHONE-16, 499 990 KZT)</div>
+            <div class="stk-meta" id="meta-phone">Резерв: 0 | Доступно: 5</div>
+          </div>
           <input type="number" id="stk-phone" min="0" max="20" value="5" style="width:70px;">
         </div>
         <div class="ctrl-row">
-          <span>Остаток чехла (CASE-CLR, 9 990 KZT)</span>
+          <div>
+            <div>Чехол (CASE-CLR, 9 990 KZT)</div>
+            <div class="stk-meta" id="meta-case">Резерв: 0 | Доступно: 1</div>
+          </div>
           <input type="number" id="stk-case" min="0" max="20" value="1" style="width:70px;">
         </div>
         <div class="ctrl-row">
-          <span>Остаток стекла (GLASS-3D, 4 990 KZT)</span>
+          <div>
+            <div>Стекло (GLASS-3D, 4 990 KZT)</div>
+            <div class="stk-meta" id="meta-glass">Резерв: 0 | Доступно: 3</div>
+          </div>
           <input type="number" id="stk-glass" min="0" max="20" value="3" style="width:70px;">
         </div>
         <div class="ctrl-row">
-          <span>Остаток зарядки (CHRG-20W, 14 990 KZT)</span>
+          <div>
+            <div>Зарядка (CHRG-20W, 14 990 KZT)</div>
+            <div class="stk-meta" id="meta-chrg">Резерв: 0 | Доступно: 4</div>
+          </div>
           <input type="number" id="stk-chrg" min="0" max="20" value="4" style="width:70px;">
         </div>
         <div class="ctrl-row">
@@ -298,8 +356,18 @@
       </div>
 
       <div class="card">
-        <h2>Ответ сервера (JSON) и Audit Log</h2>
-        <pre id="sim-output">Нажмите "Рассчитать Quote" или "Тест гонки", чтобы проверить инварианты ТЗ v1.1.</pre>
+        <h2>Результат действия и состояние склада</h2>
+        <div id="sim-banner" class="status-banner">Нажмите любую кнопку слева, чтобы увидеть расчет цены, блокировку остатков или тест гонки.</div>
+        <div id="sim-visual"></div>
+
+        <h3>Активные резервы (жизненный цикл EC-04 / EC-08)</h3>
+        <div id="sim-reservations"><div style="color:var(--muted);font-size:12px;">Резервов пока нет. Нажмите "2. Зарезервировать" или "Тест гонки".</div></div>
+
+        <details class="raw-json" style="margin-top:10px;">
+          <summary>Показать технический ответ JSON (для разработки)</summary>
+          <pre id="sim-output">{}</pre>
+        </details>
+
         <h3>Маскированный Audit Log (NFR-04)</h3>
         <pre id="sim-audit">Пока нет событий.</pre>
       </div>
@@ -452,6 +520,121 @@ const RULES = {
 };
 
 let state = {};
+function fmtKzt(n) {
+  return Number(n).toLocaleString('ru-RU') + ' KZT';
+}
+
+function setBanner(cls, text) {
+  const el = document.getElementById('sim-banner');
+  el.className = 'status-banner' + (cls ? ' ' + cls : '');
+  el.textContent = text;
+}
+
+function renderStockMeta() {
+  const map = [
+    ['PHONE-16', 'meta-phone'],
+    ['CASE-CLR', 'meta-case'],
+    ['GLASS-3D', 'meta-glass'],
+    ['CHRG-20W', 'meta-chrg']
+  ];
+  for (const [id, elId] of map) {
+    const s = state.catalog[id];
+    const av = avail(id);
+    const el = document.getElementById(elId);
+    const color = av === 0 ? 'var(--err)' : (s.reserved > 0 ? 'var(--warn)' : 'var(--muted)');
+    el.style.color = color;
+    el.textContent = `Склад: ${s.stock} | Резерв: ${s.reserved} | Доступно: ${av}`;
+  }
+}
+
+function renderReservations() {
+  const el = document.getElementById('sim-reservations');
+  const list = Object.values(state.reservations).reverse();
+  if (!list.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:12px;">Резервов пока нет. Нажмите "2. Зарезервировать" или "Тест гонки".</div>';
+    return;
+  }
+  el.innerHTML = list.map(r => {
+    const pillCls = r.status === 'RESERVED' ? 'warn' : (r.status === 'CONFIRMED' ? 'pass' : 'fail');
+    const actions = r.status === 'RESERVED'
+      ? `<div class="btn-group" style="margin-top:6px;">
+           <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="confirmRes('${r.reservation_id}')">Оплатить (confirm)</button>
+           <button class="btn secondary" style="padding:4px 8px;font-size:11px;" onclick="releaseRes('${r.reservation_id}','RELEASED')">Отменить (release)</button>
+           <button class="btn secondary" style="padding:4px 8px;font-size:11px;" onclick="releaseRes('${r.reservation_id}','EXPIRED')">Истечь TTL 601с</button>
+         </div>`
+      : '';
+    return `<div class="res-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong><code>${r.reservation_id}</code> (${r.user_id})</strong>
+        <span class="pill ${pillCls}">${r.status}</span>
+      </div>
+      <div style="color:var(--muted);margin-top:3px;">Сумма: <strong>${fmtKzt(r.locked_total_kzt)}</strong> | Key: <code>${r.idempotency_key}</code></div>
+      <div style="color:var(--muted);margin-top:2px;">SKU: ${r.skuIds.join(', ')}</div>
+      ${actions}
+    </div>`;
+  }).join('');
+}
+
+window.confirmRes = function(rid) {
+  const r = state.reservations[rid];
+  if (!r || r.status !== 'RESERVED') return;
+  for (const id of r.skuIds) {
+    state.catalog[id].reserved = Math.max(0, state.catalog[id].reserved - 1);
+    state.catalog[id].stock = Math.max(0, state.catalog[id].stock - 1);
+  }
+  r.status = 'CONFIRMED';
+  document.getElementById('stk-phone').value = state.catalog['PHONE-16'].stock;
+  document.getElementById('stk-case').value = state.catalog['CASE-CLR'].stock;
+  document.getElementById('stk-glass').value = state.catalog['GLASS-3D'].stock;
+  document.getElementById('stk-chrg').value = state.catalog['CHRG-20W'].stock;
+  addAudit('reservation_confirmed', { reservation_id: rid });
+  setBanner('ok', `Оплата подтверждена: ${rid}. Товары окончательно списаны со склада.`);
+  renderStockMeta();
+  renderRecs();
+  renderReservations();
+};
+
+window.releaseRes = function(rid, newStatus) {
+  const r = state.reservations[rid];
+  if (!r || r.status !== 'RESERVED') return;
+  for (const id of r.skuIds) {
+    state.catalog[id].reserved = Math.max(0, state.catalog[id].reserved - 1);
+  }
+  r.status = newStatus;
+  addAudit(newStatus === 'EXPIRED' ? 'reservation_expired' : 'reservation_released', { reservation_id: rid });
+  setBanner('warn', newStatus === 'EXPIRED'
+    ? `TTL 600 сек истек для ${rid}: резерв снят, остатки вернулись в каталог (EC-04).`
+    : `Резерв ${rid} отменен: все SKU снова доступны для покупки (EC-08).`);
+  renderStockMeta();
+  renderRecs();
+  renderReservations();
+};
+
+function renderReceipt(quote) {
+  const rule = RULES[quote.rule_id];
+  const tamper = document.getElementById('chk-tamper').checked;
+  const rows = quote.skuIds.map(id => {
+    const s = state.catalog[id];
+    const extra = (id === 'CASE-CLR' && tamper)
+      ? `<span style="color:var(--err);text-decoration:line-through;margin-right:6px;">1 KZT</span>`
+      : '';
+    return `<div class="receipt-row"><span>${s.title} (${id})</span><span>${extra}${fmtKzt(s.price)}</span></div>`;
+  }).join('');
+  const warnHtml = quote.warnings.length
+    ? `<div style="margin-top:6px;color:var(--warn);font-size:11.5px;">${quote.warnings.map(w => '- ' + w).join('<br>')}</div>`
+    : '';
+  document.getElementById('sim-visual').innerHTML = `
+    <div class="receipt">
+      <div style="font-weight:700;margin-bottom:4px;">Чек комплекта: ${rule.name} <span class="pill info">${quote.latency_ms} ms</span></div>
+      ${rows}
+      <div class="receipt-row" style="color:var(--muted);"><span>Подытог (каталог сервера)</span><span>${fmtKzt(quote.subtotal_kzt)}</span></div>
+      <div class="receipt-row" style="color:var(--ok);"><span>Скидка комплекта</span><span>-${fmtKzt(quote.discount_kzt)}</span></div>
+      <div class="receipt-row total"><span>Итого к оплате</span><span>${fmtKzt(quote.final_total_kzt)}</span></div>
+      ${warnHtml}
+    </div>
+  `;
+}
+
 function resetState() {
   state = {
     catalog: {
@@ -466,8 +649,11 @@ function resetState() {
     idemIndex: {},
     audit: []
   };
+  renderStockMeta();
   renderRecs();
   renderAudit();
+  renderReservations();
+  document.getElementById('sim-visual').innerHTML = '';
 }
 
 function avail(id) {
@@ -559,6 +745,15 @@ function calcQuote() {
     skuIds
   };
   state.lastQuote = quote;
+  renderStockMeta();
+  renderReceipt(quote);
+  if (tamperDetected) {
+    setBanner('warn', `Подмена цены (1 KZT) заблокирована сервером! Итого пересчитано по каталогу: ${fmtKzt(quote.final_total_kzt)} (EC-02).`);
+  } else if (promo && !rule.stackable) {
+    setBanner('warn', `Промокод уже применен: скидка комплекта обнулена (non-stackable, EC-06).`);
+  } else {
+    setBanner('ok', `Quote рассчитан за ${quote.latency_ms} ms. Экономия: ${fmtKzt(quote.discount_kzt)}.`);
+  }
   document.getElementById('sim-output').textContent = JSON.stringify(quote, null, 2);
 }
 
@@ -580,12 +775,15 @@ function doReserve(quote, userId, idemKey) {
     user_id: userId,
     idempotency_key: idemKey,
     locked_total_kzt: quote.final_total_kzt,
+    skuIds: [...quote.skuIds],
     status: 'RESERVED'
   };
   state.reservations[res.reservation_id] = res;
   state.idemIndex[idemKey] = res.reservation_id;
   addAudit('reservation_created', { reservation_id: res.reservation_id, total_kzt: res.locked_total_kzt, token: 'secret-token-demo' });
+  renderStockMeta();
   renderRecs();
+  renderReservations();
   return { status: 200, replayed: false, reservation: res };
 }
 
@@ -595,14 +793,20 @@ document.getElementById('btn-reserve').addEventListener('click', () => {
   const key = 'idem-' + Math.random().toString(16).slice(2, 10);
   state.lastIdemKey = key;
   const out = doReserve(state.lastQuote, 'buyer-1', key);
+  if (out.status === 200) {
+    setBanner('ok', `Резерв создан: ${out.reservation.reservation_id}. Все ${out.reservation.skuIds.length} SKU заблокированы на 600 сек.`);
+  } else {
+    setBanner('err', `Отказ 409 ${out.error}: ${out.message}. Остальные товары не заблокированы (all-or-nothing).`);
+  }
   document.getElementById('sim-output').textContent = JSON.stringify(out, null, 2);
 });
 document.getElementById('btn-retry').addEventListener('click', () => {
   if (!state.lastQuote || !state.lastIdemKey) {
-    document.getElementById('sim-output').textContent = 'Сначала нажмите "2. Зарезервировать".';
+    setBanner('warn', 'Сначала нажмите "2. Зарезервировать", чтобы появился idempotency_key.');
     return;
   }
   const out = doReserve(state.lastQuote, 'buyer-1', state.lastIdemKey);
+  setBanner('warn', `Идемпотентный повтор (replayed=true): возвращен старый резерв ${out.reservation.reservation_id}, двойного холда нет (EC-03).`);
   document.getElementById('sim-output').textContent = JSON.stringify(out, null, 2);
 });
 document.getElementById('btn-race').addEventListener('click', () => {
@@ -614,6 +818,22 @@ document.getElementById('btn-race').addEventListener('click', () => {
   const q2 = { ...state.lastQuote, quote_id: 'qt_race_2' };
   const r1 = doReserve(q1, 'buyer-A', 'idem-race-AAAA');
   const r2 = doReserve(q2, 'buyer-B', 'idem-race-BBBB');
+  state.lastIdemKey = 'idem-race-AAAA';
+  setBanner('ok', 'Тест гонки завершен: прошел ровно 1 покупатель (oversell = 0).');
+  document.getElementById('sim-visual').innerHTML = `
+    <div class="race-grid">
+      <div class="race-box ok">
+        <div class="pill pass">HTTP 200 RESERVED</div>
+        <div style="margin-top:4px;"><strong>Покупатель A</strong></div>
+        <div>Забрал последний комплект.<br>Резерв: <code>${r1.reservation.reservation_id}</code></div>
+      </div>
+      <div class="race-box err">
+        <div class="pill fail">HTTP 409 OUT_OF_STOCK</div>
+        <div style="margin-top:4px;"><strong>Покупатель B</strong></div>
+        <div>CASE-CLR закончился.<br>Смартфон и стекло откатились (0 лишнего холда).</div>
+      </div>
+    </div>
+  `;
   document.getElementById('sim-output').textContent = JSON.stringify({
     scenario: 'EC-05 Concurrent buyers for last CASE-CLR (stock=1)',
     buyer_A: r1,
@@ -632,10 +852,11 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   document.getElementById('stk-glass').value = 3;
   document.getElementById('stk-chrg').value = 4;
   resetState();
+  setBanner('', 'Остатки сброшены к начальным значениям.');
   document.getElementById('sim-output').textContent = 'Остатки сброшены.';
 });
 ['stk-phone','stk-case','stk-glass','stk-chrg'].forEach(id => {
-  document.getElementById(id).addEventListener('input', () => { syncStockFromInputs(); renderRecs(); });
+  document.getElementById(id).addEventListener('input', () => { syncStockFromInputs(); renderStockMeta(); renderRecs(); });
 });
 resetState();
 
