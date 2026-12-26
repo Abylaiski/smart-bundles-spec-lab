@@ -293,7 +293,7 @@
     </div>
 
     <div class="grid-3" style="margin-bottom: 16px;">
-      <div class="kpi"><div class="label">Целевой рост AOV (PRD)</div><div class="val">+12-18%</div></div>
+      <div class="kpi"><div class="label">Гипотеза роста AOV (A/B)</div><div class="val">+12-18%</div></div>
       <div class="kpi"><div class="label">Бюджет ответа p95 (NFR-01)</div><div class="val">&lt; 150 мс</div></div>
       <div class="kpi"><div class="label">TTL резерва (NFR-03)</div><div class="val">600 сек</div></div>
     </div>
@@ -387,18 +387,18 @@
     </div>
 
     <div class="card">
-      <h2>Все 9 разделов ГОСТ 34.602-89 (краткая карта)</h2>
+      <h2>Все 9 разделов ГОСТ 34.602-89 (актуальный аналог: ГОСТ 34.602-2020)</h2>
       <table>
-        <tr><th style="width:6%;">Пункт</th><th style="width:28%;">Раздел</th><th>Ключевое содержание</th></tr>
+        <tr><th style="width:6%;">Пункт</th><th style="width:30%;">Официальный раздел ГОСТ</th><th>Ключевое содержание</th></tr>
         <tr><td>1</td><td>Общие сведения</td><td>Smart Bundles Engine, заказчик: Growth/E-com, срок MVP: 6 недель (3 спринта).</td></tr>
-        <tr><td>2</td><td>Назначение и цели</td><td>AOV +12-18%, Attach Rate &gt;= 18%, отмены из-за остатков &lt; 0.3%.</td></tr>
-        <tr><td>3</td><td>Объекты автоматизации</td><td>Покупатели B2C (85% mobile), продавцы B2B (50-50 000 SKU), поддержка/QA.</td></tr>
-        <tr><td>4</td><td>Требования к системе</td><td>FR-01..FR-03, NFR-01..NFR-08 (Runtime/Design-time с цифрами), EC-01..EC-10, Out of Scope.</td></tr>
-        <tr><td>5</td><td>Состав работ</td><td>Спринт 1: цены и модели. Спринт 2: резерв, TTL, HMAC, rate limit. Спринт 3: UI и A/B 20%.</td></tr>
-        <tr><td>6</td><td>Контроль и приемка</td><td>18/18 pytest PASS, нагрузка 300 RPS / 15 мин (p95 &lt; 150 мс), ручной чеклист EC-01..EC-10.</td></tr>
-        <tr><td>7</td><td>Подготовка к вводу</td><td>Миграции PostgreSQL, Redis, алерты Prometheus/Grafana, обучение L1 кодам ошибок.</td></tr>
-        <tr><td>8</td><td>Документирование и поддержка</td><td>Гарантия 90 дней. L1 &lt;= 15 мин, L2 &lt;= 30 мин, L3 фикс P0 &lt;= 2 ч / P1 &lt;= 8 ч.</td></tr>
-        <tr><td>9</td><td>Критерии успешности</td><td>GMV корзины +10%, 0 oversell, p95 &lt; 150 мс, 100% автотестов в CI.</td></tr>
+        <tr><td>2</td><td>Назначение и цели создания системы</td><td>Гипотеза A/B: AOV +12-18%, Attach Rate &gt;= 18%, отмены &lt; 0.3%. Критерии успешности (п. 2.4.2).</td></tr>
+        <tr><td>3</td><td>Характеристика объектов автоматизации</td><td>Покупатели B2C (85% mobile), продавцы B2B (50-50 000 SKU), поддержка/QA.</td></tr>
+        <tr><td>4</td><td>Требования к системе</td><td>FR-01..FR-04 (покупатель + продавец), NFR-01..NFR-09 (Runtime/Design-time), EC-01..EC-10, Out of Scope.</td></tr>
+        <tr><td>5</td><td>Состав и содержание работ</td><td>Спринт 1: цены и модели. Спринт 2: резерв, TTL, HMAC, rate limit. Спринт 3: UI и A/B 20%.</td></tr>
+        <tr><td>6</td><td>Порядок контроля и приемки системы</td><td>18/18 pytest PASS, нагрузка 300 RPS / 15 мин (p95 &lt; 150 мс), ручной чеклист EC-01..EC-10.</td></tr>
+        <tr><td>7</td><td>Подготовка объекта к вводу в действие</td><td>Миграции PostgreSQL, Redis, алерты Prometheus/Grafana, обучение L1 кодам ошибок.</td></tr>
+        <tr><td>8</td><td>Требования к документированию</td><td>ТЗ v1.1, контракты API, README, runbook L1/L2. Доп. к ГОСТ: гарантия 90 дн., SLA L1-L3.</td></tr>
+        <tr><td>9</td><td>Источники разработки</td><td>Офиц. справка guide.kaspi.kz, ГОСТ 34.602-89/2020, лекции Модуля 5, прогон AI-агента и pytest.</td></tr>
       </table>
     </div>
 
@@ -408,7 +408,7 @@
         <tr><th>ID</th><th>Тип</th><th>Критерий приемки (Given / When / Then)</th><th>Автотест</th></tr>
         <tr><td><span class="pill info">FR-01</span></td><td>Функц.</td><td>Given активный якорный SKU в наличии, When запрос рекомендаций, Then до 3 комплектов.</td><td><code>test_01</code>, <code>test_03</code></td></tr>
         <tr><td><span class="pill info">EC-01</span></td><td>Edge</td><td>Given остаток компонента 0, When запрос рекомендаций, Then комплект скрывается.</td><td><code>test_02</code></td></tr>
-        <tr><td><span class="pill info">FR-02</span></td><td>Функц.</td><td>Given валидная корзина, When расчет цены, Then скидка &lt;= 30% и &lt;= max_discount_kzt.</td><td><code>test_04</code>, <code>test_06</code></td></tr>
+        <tr><td><span class="pill info">FR-02 / BR-01</span></td><td>Функц.</td><td>Given валидная корзина, When расчет цены, Then скидка &lt;= 30% и &lt;= max_discount_kzt.</td><td><code>test_04</code>, <code>test_06</code></td></tr>
         <tr><td><span class="pill warn">EC-02</span></td><td>Security</td><td>Given клиент прислал цену 1 KZT, When quote, Then сервер берет цену из каталога.</td><td><code>test_05</code></td></tr>
         <tr><td><span class="pill warn">EC-06</span></td><td>Edge</td><td>Given внешний промокод, When bundle non-stackable, Then скидка комплекта = 0.</td><td><code>test_07</code>, <code>test_08</code></td></tr>
         <tr><td><span class="pill info">EC-07</span></td><td>Edge</td><td>Given неполный комплект или qty=0, When quote, Then HTTP 400.</td><td><code>test_09</code></td></tr>
@@ -420,7 +420,10 @@
         <tr><td><span class="pill warn">EC-10</span></td><td>Edge</td><td>Given SKU отключен до резерва, When резерв, Then HTTP 409 SKU_REMOVED.</td><td><code>test_15</code></td></tr>
         <tr><td><span class="pill pass">NFR-01</span></td><td>Runtime</td><td>Given 50 запросов подряд, Then p95 &lt; 150 мс.</td><td><code>test_16</code></td></tr>
         <tr><td><span class="pill pass">NFR-04/05</span></td><td>Security</td><td>Токены маскируются в логах; &gt; 60 req/min дает HTTP 429.</td><td><code>test_17</code></td></tr>
-        <tr><td><span class="pill pass">NFR-06</span></td><td>Security</td><td>HMAC-SHA256 подпись и защита от replay &gt; 300 сек.</td><td><code>test_18</code></td></tr>
+        <tr><td><span class="pill pass">NFR-06 / EC-09</span></td><td>Security</td><td>HMAC-SHA256 подпись и защита от replay &gt; 300 сек.</td><td><code>test_18</code></td></tr>
+        <tr><td><span class="pill info">FR-04</span></td><td>B2B</td><td>Продавец включает/выключает правило комплекта без деплоя кода.</td><td>UX + Config</td></tr>
+        <tr><td><span class="pill pass">NFR-02 / NFR-03</span></td><td>Runtime</td><td>0 оверселлинга, API &gt;= 99.9%; TTL резерва 600 сек, очистка &lt;= 5 сек.</td><td><code>test_11</code>, <code>test_13</code></td></tr>
+        <tr><td><span class="pill pass">NFR-07..09</span></td><td>UX / Design</td><td>2 касания; конфигурируемость; модульность и запуск в Docker.</td><td>QA + CI</td></tr>
       </table>
     </div>
   </section>
@@ -560,7 +563,7 @@ function renderReservations() {
       ? `<div class="btn-group" style="margin-top:6px;">
            <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="confirmRes('${r.reservation_id}')">Оплатить (confirm)</button>
            <button class="btn secondary" style="padding:4px 8px;font-size:11px;" onclick="releaseRes('${r.reservation_id}','RELEASED')">Отменить (release)</button>
-           <button class="btn secondary" style="padding:4px 8px;font-size:11px;" onclick="releaseRes('${r.reservation_id}','EXPIRED')">Истечь TTL 601с</button>
+           <button class="btn secondary" style="padding:4px 8px;font-size:11px;" onclick="releaseRes('${r.reservation_id}','EXPIRED')">Истечь TTL (&gt;600с)</button>
          </div>`
       : '';
     return `<div class="res-card">
@@ -695,7 +698,7 @@ function renderRecs() {
     if (rule.components.some(cid => avail(cid) <= 0)) continue;
     const sub = state.catalog[rule.anchor].price + rule.components.reduce((a, cid) => a + state.catalog[cid].price, 0);
     const disc = computeDiscount(sub, rule);
-    recs.push(`<div class="ctrl-row"><span><strong>${rule.name}</strong> (${rule.components.join(' + ')})</span><span class="pill pass">-${disc.toLocaleString('ru-RU')} KZT</span></div>`);
+    recs.push(`<div class="ctrl-row"><span><strong>${rule.name}</strong> (${rule.components.join(' + ')})</span> <span class="pill pass">-${disc.toLocaleString('ru-RU')} KZT</span></div>`);
   }
   el.innerHTML = recs.length ? recs.join('') : '<div class="pill warn">Нет комплектов в наличии (EC-01: все скрыты)</div>';
 }
