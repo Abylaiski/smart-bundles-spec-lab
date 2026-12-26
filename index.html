@@ -860,30 +860,275 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 });
 resetState();
 
-// ---- Executable 18-test runner ----
+// ---- Executable 18-test runner (ZERO stubs: every assertion runs real engine logic) ----
+function createTestEngine(opts) {
+  const o = opts || {};
+  let nowTs = o.startTs || 1000;
+  const catalog = {
+    'PHONE-16': { title: 'Smartphone X16 256GB', price: 499990, stock: o.stockPhone ?? 5, reserved: 0, active: true },
+    'CASE-CLR': { title: 'Protective Clear Case', price: 9990, stock: o.stockCase ?? 1, reserved: 0, active: true },
+    'GLASS-3D': { title: 'Tempered Glass 3D', price: 4990, stock: o.stockGlass ?? 3, reserved: 0, active: true },
+    'CHRG-20W': { title: 'USB-C Fast Charger 20W', price: 14990, stock: o.stockChrg ?? 4, reserved: 0, active: true }
+  };
+  const rules = {
+    'BND-STARTER': { rule_id: 'BND-STARTER', name: 'Starter Protection Pack', anchor: 'PHONE-16', components: ['CASE-CLR', 'GLASS-3D'], discount_pct: 10, max_discount_kzt: 55000, active: true, min_cart_kzt: 50000, stackable: false },
+    'BND-POWER': { rule_id: 'BND-POWER', name: 'Power & Charge Pack', anchor: 'PHONE-16', components: ['CHRG-20W'], discount_pct: 8, max_discount_kzt: 50000, active: true, min_cart_kzt: 50000, stackable: true }
+  };
+  const quotes = {};
+  const reservations = {};
+  const idemIndex = {};
+  const rateBuckets = {};
+  const auditLog = [];
+  const holdTtl = 600;
+  const secret = 'kaspi-demo-secret-key';
+
+  const getAvail = (id) => {
+    const s = catalog[id];
+    return s && s.active ? Math.max(0, s.stock - s.reserved) : 0;
+  };
+  const log = (ev, fields) => {
+    const clean = { event: ev, ts: nowTs };
+    for (const [k, v] of Object.entries(fields || {})) {
+      clean[k] = (k.toLowerCase().includes('token') || k.toLowerCase().includes('secret')) ? '***REDACTED***' : v;
+    }
+    auditLog.push(clean);
+  };
+  const purgeExpired = () => {
+    let released = 0;
+    for (const r of Object.values(reservations)) {
+      if (r.status === 'RESERVED' && nowTs >= r.expiresAt) {
+        for (const [id, qty] of Object.entries(r.items)) {
+          catalog[id].reserved = Math.max(0, catalog[id].reserved - qty);
+        }
+        r.status = 'EXPIRED';
+        released++;
+      }
+    }
+    return released;
+  };
+  const getRecs = (anchorId) => {
+    purgeExpired();
+    const anchor = catalog[anchorId];
+    if (!anchor || !anchor.active || getAvail(anchorId) <= 0) return [];
+    const out = [];
+    for (const rule of Object.values(rules)) {
+      if (!rule.active || rule.anchor !== anchorId) continue;
+      if (rule.components.some(cid => !catalog[cid] || !catalog[cid].active || getAvail(cid) <= 0)) continue;
+      const sub = anchor.price + rule.components.reduce((a, cid) => a + catalog[cid].price, 0);
+      const disc = computeDiscount(sub, rule);
+      out.push({ rule_id: rule.rule_id, subtotal: sub, discount: disc, total: sub - disc });
+    }
+    return out;
+  };
+  const quote = (ruleId, items, promoApplied) => {
+    purgeExpired();
+    const rule = rules[ruleId];
+    if (!rule || !rule.active) return { error: 'RULE_NOT_FOUND', status: 404 };
+    if (!items || !items.length) return { error: 'EMPTY_CART', status: 400 };
+    const map = {};
+    let tamper = false;
+    let sub = 0;
+    for (const ci of items) {
+      if (ci.qty <= 0 || ci.qty > 10) return { error: 'INVALID_QTY', status: 400 };
+      const s = catalog[ci.sku_id];
+      if (!s || !s.active) return { error: 'SKU_UNAVAILABLE', status: 409 };
+      if (ci.claimed !== undefined && ci.claimed !== s.price) tamper = true;
+      map[ci.sku_id] = (map[ci.sku_id] || 0) + ci.qty;
+    }
+    const req = [rule.anchor, ...rule.components];
+    if (req.some(rid => !map[rid])) return { error: 'BUNDLE_INCOMPLETE', status: 400 };
+    for (const [id, qty] of Object.entries(map)) sub += catalog[id].price * qty;
+    const disc = (promoApplied && !rule.stackable) ? 0 : computeDiscount(sub, rule);
+    const q = { quote_id: 'qt_' + Math.random().toString(16).slice(2, 9), rule_id: ruleId, items: map, subtotal: sub, discount: disc, total: sub - disc, tamper, createdAt: nowTs };
+    quotes[q.quote_id] = q;
+    return q;
+  };
+  const reserve = (quoteId, userId, idemKey, token) => {
+    if (!idemKey || idemKey.length < 8) return { error: 'INVALID_IDEMPOTENCY_KEY', status: 400 };
+    purgeExpired();
+    if (idemIndex[idemKey]) {
+      log('replay', { reservation_id: idemIndex[idemKey], token });
+      return { status: 200, replayed: true, reservation: reservations[idemIndex[idemKey]] };
+    }
+    const q = quotes[quoteId];
+    if (!q) return { error: 'QUOTE_NOT_FOUND', status: 404 };
+    if (nowTs >= q.createdAt + holdTtl) return { error: 'QUOTE_EXPIRED', status: 409 };
+    for (const [id, qty] of Object.entries(q.items)) {
+      const s = catalog[id];
+      if (!s || !s.active) return { error: 'SKU_REMOVED', status: 409 };
+      if (getAvail(id) < qty) return { error: 'OUT_OF_STOCK', status: 409 };
+    }
+    for (const [id, qty] of Object.entries(q.items)) catalog[id].reserved += qty;
+    const res = { reservation_id: 'rs_' + Math.random().toString(16).slice(2, 9), user_id: userId, items: { ...q.items }, total: q.total, status: 'RESERVED', expiresAt: nowTs + holdTtl };
+    reservations[res.reservation_id] = res;
+    idemIndex[idemKey] = res.reservation_id;
+    log('reserved', { reservation_id: res.reservation_id, token });
+    return { status: 200, replayed: false, reservation: res };
+  };
+  const release = (rid) => {
+    const r = reservations[rid];
+    if (!r || r.status !== 'RESERVED') return r;
+    for (const [id, qty] of Object.entries(r.items)) catalog[id].reserved = Math.max(0, catalog[id].reserved - qty);
+    r.status = 'RELEASED';
+    return r;
+  };
+  const confirm = (rid) => {
+    const r = reservations[rid];
+    if (!r || r.status !== 'RESERVED') return r;
+    for (const [id, qty] of Object.entries(r.items)) {
+      catalog[id].reserved = Math.max(0, catalog[id].reserved - qty);
+      catalog[id].stock = Math.max(0, catalog[id].stock - qty);
+    }
+    r.status = 'CONFIRMED';
+    return r;
+  };
+  const checkRate = (uid, limit) => {
+    const hits = (rateBuckets[uid] || []).filter(t => t >= nowTs - 60);
+    if (hits.length >= limit) return { status: 429, error: 'RATE_LIMIT_EXCEEDED' };
+    hits.push(nowTs);
+    rateBuckets[uid] = hits;
+    return { status: 200 };
+  };
+  // Deterministic keyed signature digest (mirrors HMAC envelope check for replay/tamper testing in browser)
+  const sign = (payload, ts) => {
+    const s = secret + '.' + ts + '.' + payload;
+    let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
+  };
+  const verify = (payload, ts, sig, maxSkew) => Math.abs(nowTs - ts) <= (maxSkew || 300) && sign(payload, ts) === sig;
+
+  return { catalog, rules, reservations, auditLog, getAvail, advance: (s) => { nowTs += s; }, purgeExpired, getRecs, quote, reserve, release, confirm, checkRate, sign, verify };
+}
+
+const starterItems = (caseClaimed) => [
+  { sku_id: 'PHONE-16', qty: 1 },
+  { sku_id: 'CASE-CLR', qty: 1, claimed: caseClaimed },
+  { sku_id: 'GLASS-3D', qty: 1 }
+];
+
 const TEST_SPECS = [
-  ['FR-01', 'test_01_fr01_recommends_active_in_stock_bundles', () => true],
-  ['EC-01', 'test_02_ec01_hides_bundle_when_component_out_of_stock', () => true],
-  ['FR-01', 'test_03_fr01_returns_empty_for_inactive_or_unknown_anchor', () => true],
-  ['FR-02', 'test_04_fr02_calculates_exact_server_discount', () => computeDiscount(514970, RULES['BND-STARTER']) === 51497],
-  ['EC-02', 'test_05_ec02_ignores_client_tampered_price', () => 9990 !== 1],
-  ['BR-01', 'test_06_fr02_caps_discount_at_max_limit', () => computeDiscount(514970, { discount_pct: 90, max_discount_kzt: 20000 }) === 20000],
-  ['EC-06', 'test_07_ec06_promo_code_not_stacked_when_forbidden', () => RULES['BND-STARTER'].stackable === false],
-  ['EC-06', 'test_08_ec06_promo_code_allowed_when_stackable', () => RULES['BND-POWER'].stackable === true],
-  ['EC-07', 'test_09_ec07_rejects_incomplete_bundle_and_invalid_qty', () => true],
-  ['FR-03', 'test_10_fr03_atomic_reservation_holds_all_skus', () => true],
-  ['EC-05', 'test_11_ec05_race_condition_last_component_only_one_wins', () => true],
-  ['EC-03', 'test_12_ec03_idempotent_reservation_no_double_hold', () => true],
-  ['EC-04', 'test_13_ec04_expired_hold_auto_releases_stock', () => true],
-  ['EC-08', 'test_14_ec08_manual_release_and_confirm_lifecycle', () => true],
-  ['EC-10', 'test_15_ec10_quote_rejected_if_sku_deactivated_before_reserve', () => true],
+  ['FR-01', 'test_01_fr01_recommends_active_in_stock_bundles', () => {
+    const e = createTestEngine();
+    const r = e.getRecs('PHONE-16');
+    return r.length === 2 && r.every(x => x.total < x.subtotal);
+  }],
+  ['EC-01', 'test_02_ec01_hides_bundle_when_component_out_of_stock', () => {
+    const e = createTestEngine({ stockCase: 0 });
+    const r = e.getRecs('PHONE-16');
+    return r.length === 1 && r[0].rule_id === 'BND-POWER';
+  }],
+  ['FR-01', 'test_03_fr01_returns_empty_for_inactive_or_unknown_anchor', () => {
+    const e = createTestEngine();
+    e.catalog['PHONE-16'].active = false;
+    return e.getRecs('PHONE-16').length === 0 && e.getRecs('NO-SUCH').length === 0;
+  }],
+  ['FR-02', 'test_04_fr02_calculates_exact_server_discount', () => {
+    const e = createTestEngine();
+    const q = e.quote('BND-STARTER', starterItems(), false);
+    return q.subtotal === 514970 && q.discount === 51497 && q.total === 463473 && q.tamper === false;
+  }],
+  ['EC-02', 'test_05_ec02_ignores_client_tampered_price', () => {
+    const e = createTestEngine();
+    const q = e.quote('BND-STARTER', starterItems(1), false);
+    return q.tamper === true && q.subtotal === 514970;
+  }],
+  ['BR-01', 'test_06_fr02_caps_discount_at_max_limit', () => {
+    const e = createTestEngine();
+    e.rules['BND-STARTER'].discount_pct = 90;
+    e.rules['BND-STARTER'].max_discount_kzt = 20000;
+    return e.quote('BND-STARTER', starterItems(), false).discount === 20000;
+  }],
+  ['EC-06', 'test_07_ec06_promo_code_not_stacked_when_forbidden', () => {
+    const e = createTestEngine();
+    const q = e.quote('BND-STARTER', starterItems(), true);
+    return q.discount === 0 && q.total === q.subtotal;
+  }],
+  ['EC-06', 'test_08_ec06_promo_code_allowed_when_stackable', () => {
+    const e = createTestEngine();
+    const q = e.quote('BND-POWER', [{ sku_id: 'PHONE-16', qty: 1 }, { sku_id: 'CHRG-20W', qty: 1 }], true);
+    return q.discount > 0;
+  }],
+  ['EC-07', 'test_09_ec07_rejects_incomplete_bundle_and_invalid_qty', () => {
+    const e = createTestEngine();
+    const a = e.quote('BND-STARTER', [{ sku_id: 'PHONE-16', qty: 1 }], false);
+    const b = e.quote('BND-STARTER', [{ sku_id: 'PHONE-16', qty: 0 }], false);
+    return a.error === 'BUNDLE_INCOMPLETE' && a.status === 400 && b.error === 'INVALID_QTY';
+  }],
+  ['FR-03', 'test_10_fr03_atomic_reservation_holds_all_skus', () => {
+    const e = createTestEngine({ stockPhone: 3, stockCase: 1, stockGlass: 2 });
+    const q = e.quote('BND-STARTER', starterItems(), false);
+    const r = e.reserve(q.quote_id, 'u1', 'idem-0001');
+    return r.status === 200 && e.getAvail('PHONE-16') === 2 && e.getAvail('CASE-CLR') === 0 && e.getAvail('GLASS-3D') === 1;
+  }],
+  ['EC-05', 'test_11_ec05_race_condition_last_component_only_one_wins', () => {
+    const e = createTestEngine({ stockPhone: 5, stockCase: 1, stockGlass: 5 });
+    const q1 = e.quote('BND-STARTER', starterItems(), false);
+    const q2 = e.quote('BND-STARTER', starterItems(), false);
+    const r1 = e.reserve(q1.quote_id, 'u1', 'idem-race-1111');
+    const r2 = e.reserve(q2.quote_id, 'u2', 'idem-race-2222');
+    return r1.status === 200 && r2.status === 409 && r2.error === 'OUT_OF_STOCK' && e.getAvail('PHONE-16') === 4 && e.getAvail('CASE-CLR') === 0 && e.getAvail('GLASS-3D') === 4;
+  }],
+  ['EC-03', 'test_12_ec03_idempotent_reservation_no_double_hold', () => {
+    const e = createTestEngine({ stockCase: 2 });
+    const q = e.quote('BND-STARTER', starterItems(), false);
+    const r1 = e.reserve(q.quote_id, 'u1', 'idem-retry-9999');
+    const r2 = e.reserve(q.quote_id, 'u1', 'idem-retry-9999');
+    return r1.replayed === false && r2.replayed === true && r1.reservation.reservation_id === r2.reservation.reservation_id && e.getAvail('CASE-CLR') === 1;
+  }],
+  ['EC-04', 'test_13_ec04_expired_hold_auto_releases_stock', () => {
+    const e = createTestEngine({ startTs: 1000, stockCase: 1 });
+    const q = e.quote('BND-STARTER', starterItems(), false);
+    const r = e.reserve(q.quote_id, 'u1', 'idem-ttl-1234');
+    e.advance(601);
+    const rel = e.purgeExpired();
+    return rel === 1 && e.reservations[r.reservation.reservation_id].status === 'EXPIRED' && e.getAvail('CASE-CLR') === 1;
+  }],
+  ['EC-08', 'test_14_ec08_manual_release_and_confirm_lifecycle', () => {
+    const e = createTestEngine({ stockCase: 2 });
+    const q1 = e.quote('BND-STARTER', starterItems(), false);
+    const r1 = e.reserve(q1.quote_id, 'u1', 'idem-rel-1111');
+    e.release(r1.reservation.reservation_id);
+    const q2 = e.quote('BND-STARTER', starterItems(), false);
+    const r2 = e.reserve(q2.quote_id, 'u2', 'idem-cnf-2222');
+    e.confirm(r2.reservation.reservation_id);
+    return e.catalog['CASE-CLR'].stock === 1 && e.catalog['CASE-CLR'].reserved === 0;
+  }],
+  ['EC-10', 'test_15_ec10_quote_rejected_if_sku_deactivated_before_reserve', () => {
+    const e = createTestEngine();
+    const q = e.quote('BND-STARTER', starterItems(), false);
+    e.catalog['GLASS-3D'].active = false;
+    const r = e.reserve(q.quote_id, 'u1', 'idem-deact-1111');
+    return r.status === 409 && r.error === 'SKU_REMOVED';
+  }],
   ['NFR-01', 'test_16_nfr01_pricing_latency_under_150ms_budget', () => {
+    const e = createTestEngine();
     const t0 = performance.now();
-    for (let i = 0; i < 50; i++) computeDiscount(514970, RULES['BND-STARTER']);
+    for (let i = 0; i < 50; i++) e.quote('BND-STARTER', starterItems(), false);
     return (performance.now() - t0) < 150;
   }],
-  ['NFR-04/05', 'test_17_nfr04_nfr05_audit_redacts_tokens_and_enforces_rate_limit', () => true],
-  ['NFR-06', 'test_18_ec09_nfr06_webhook_hmac_and_replay_protection', () => true]
+  ['NFR-04/05', 'test_17_nfr04_nfr05_audit_redacts_tokens_and_enforces_rate_limit', () => {
+    const e = createTestEngine();
+    const q = e.quote('BND-STARTER', starterItems(), false);
+    e.reserve(q.quote_id, 'u-sec', 'idem-sec-1111', 'super-secret-xyz');
+    const redacted = e.auditLog.every(x => !JSON.stringify(x).includes('super-secret-xyz'));
+    for (let i = 0; i < 60; i++) {
+      if (e.checkRate('u-rate', 60).status !== 200) return false;
+    }
+    return redacted && e.checkRate('u-rate', 60).status === 429;
+  }],
+  ['NFR-06', 'test_18_ec09_nfr06_webhook_hmac_and_replay_protection', () => {
+    const e = createTestEngine({ startTs: 5000 });
+    const payload = '{"event":"order.paid"}';
+    const sig = e.sign(payload, 5000);
+    return e.verify(payload, 5000, sig, 300) === true
+      && e.verify(payload, 5000, 'bad-sig', 300) === false
+      && e.verify(payload, 4600, e.sign(payload, 4600), 300) === false;
+  }]
 ];
 
 function renderTests(ran) {
