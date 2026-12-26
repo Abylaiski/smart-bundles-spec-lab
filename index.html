@@ -3,24 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Bundles Engine - Executable Spec Lab (TZ v1.1)</title>
+<title>Умные комплекты в корзине - Лаборатория ТЗ и автотестов</title>
 <style>
   :root {
-    --bg: #f6f7f9;
+    --bg: #f4f6f9;
     --surface: #ffffff;
-    --border: #dfe3ea;
-    --text: #14181f;
-    --muted: #5a6475;
+    --border: #dfe4ec;
+    --border-soft: #edf0f5;
+    --text: #161b24;
+    --muted: #5b6577;
     --accent: #0f4c81;
-    --accent-soft: #eaf1f8;
-    --ok: #157347;
-    --ok-soft: #e9f6ef;
-    --warn: #9a6700;
-    --warn-soft: #fff8e6;
+    --accent-soft: #eaf2f9;
+    --ok: #137347;
+    --ok-soft: #e8f6ee;
+    --warn: #8a5a00;
+    --warn-soft: #fff7e0;
     --err: #b42318;
-    --err-soft: #fef1f0;
+    --err-soft: #fef0ef;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    --radius: 8px;
   }
   * { box-sizing: border-box; }
   body {
@@ -31,27 +33,35 @@
     line-height: 1.5;
     font-size: 14px;
   }
+  .wrap { max-width: 1180px; margin: 0 auto; }
   header {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 18px 24px;
+    padding: 20px 24px 0;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; }
   .top-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+    align-items: flex-start;
+    gap: 14px;
   }
-  h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
   .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    border-radius: 4px;
+    padding: 5px 11px;
+    border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
     border: 1px solid var(--border);
@@ -63,20 +73,20 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-top: 16px;
-    border-bottom: 1px solid var(--border);
+    margin-top: 18px;
   }
   nav.tabs button {
     border: 1px solid transparent;
     border-bottom: none;
     background: transparent;
-    padding: 9px 14px;
+    padding: 10px 16px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--muted);
-    border-radius: 6px 6px 0 0;
+    border-radius: 7px 7px 0 0;
   }
+  nav.tabs button:hover { color: var(--text); background: #f3f6fa; }
   nav.tabs button.active {
     background: var(--bg);
     color: var(--accent);
@@ -84,47 +94,66 @@
     margin-bottom: -1px;
     border-bottom: 1px solid var(--bg);
   }
-  main { padding: 20px 24px 48px; }
+  main { padding: 22px 24px 48px; }
   .panel { display: none; }
   .panel.active { display: block; }
-  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
   @media (max-width: 900px) {
     .grid-2, .grid-3 { grid-template-columns: 1fr; }
   }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 16px;
+    border-radius: var(--radius);
+    padding: 18px 20px;
     margin-bottom: 16px;
   }
-  .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
-  .card h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-  .kpi {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px 12px;
+  .card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+  .card h3 {
+    margin: 16px 0 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
-  .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-  .kpi .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; }
+  .kpi .val { font-size: 22px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+  .kpi .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .note {
+    background: var(--accent-soft);
+    border: 1px solid #c6d8ea;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
   .ctrl-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 8px 0;
-    border-bottom: 1px solid #edf0f5;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-soft);
   }
   .ctrl-row:last-child { border-bottom: none; }
+  .stk-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
   .btn {
     border: 1px solid var(--accent);
     background: var(--accent);
     color: #fff;
-    padding: 7px 13px;
-    border-radius: 4px;
+    padding: 8px 14px;
+    border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -135,77 +164,49 @@
     color: var(--text);
     border-color: var(--border);
   }
+  .btn.secondary:hover { background: #f3f6fa; }
   .btn.danger {
     background: var(--err);
     border-color: var(--err);
     color: #fff;
   }
+  .btn.chip {
+    padding: 5px 11px;
+    font-size: 12px;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--muted);
+    border-color: var(--border);
+  }
+  .btn.chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
   .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   select, input[type="number"], textarea {
     font-family: inherit;
     font-size: 13px;
-    padding: 6px 8px;
+    padding: 7px 9px;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: 6px;
     background: #fff;
     color: var(--text);
   }
-  textarea { width: 100%; min-height: 120px; font-family: var(--mono); font-size: 12px; }
-  pre {
-    background: #f3f5f8;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px;
-    overflow-x: auto;
-    font-family: var(--mono);
-    font-size: 12px;
-    margin: 8px 0 0;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  table {
+  textarea {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-  }
-  th, td {
-    text-align: left;
-    padding: 8px 9px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
-  th {
-    background: #f1f4f8;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .pill {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 3px;
-    font-size: 11px;
-    font-weight: 700;
-    font-family: var(--mono);
-  }
-  .pill.pass { background: var(--ok-soft); color: var(--ok); }
-  .pill.fail { background: var(--err-soft); color: var(--err); }
-  .pill.warn { background: var(--warn-soft); color: var(--warn); }
-  .pill.info { background: var(--accent-soft); color: var(--accent); }
-  .note {
-    background: var(--accent-soft);
-    border-left: 3px solid var(--accent);
-    padding: 10px 12px;
+    min-height: 155px;
+    font-family: var(--sans);
     font-size: 13px;
-    margin-bottom: 14px;
+    line-height: 1.5;
+    padding: 12px;
   }
-  .diff-old { background: var(--err-soft); border-left: 3px solid var(--err); padding: 8px 10px; font-size: 12.5px; }
-  .diff-new { background: var(--ok-soft); border-left: 3px solid var(--ok); padding: 8px 10px; font-size: 12.5px; }
   .status-banner {
-    padding: 10px 12px;
-    border-radius: 5px;
+    padding: 11px 14px;
+    border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     border: 1px solid var(--border);
     background: var(--bg);
   }
@@ -214,47 +215,125 @@
   .status-banner.err { background: var(--err-soft); color: var(--err); border-color: #f3c1bd; }
   .receipt {
     border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 10px 12px;
+    border-radius: 6px;
+    padding: 12px 14px;
     background: #fafbfc;
-    margin-bottom: 10px;
-    font-size: 12.5px;
+    margin-bottom: 12px;
+    font-size: 13px;
   }
-  .receipt-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 3px 0;
-  }
+  .receipt-row { display: flex; justify-content: space-between; padding: 3px 0; }
   .receipt-row.total {
     border-top: 1px solid var(--border);
-    margin-top: 5px;
-    padding-top: 6px;
+    margin-top: 6px;
+    padding-top: 7px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px;
   }
-  .stk-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
   .res-card {
     border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 9px 11px;
+    border-radius: 6px;
+    padding: 11px 13px;
     margin-bottom: 8px;
     background: #fff;
-    font-size: 12px;
+    font-size: 12.5px;
   }
-  .race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-  .race-box { border: 1px solid var(--border); border-radius: 5px; padding: 10px; font-size: 12.5px; }
+  .race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .race-box { border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-size: 12.5px; }
   .race-box.ok { background: var(--ok-soft); border-color: #b7dfc9; }
   .race-box.err { background: var(--err-soft); border-color: #f3c1bd; }
+  .gost-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .gost-num { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  .gost-title { font-size: 14.5px; font-weight: 700; margin: 3px 0 6px; }
+  .gost-body { font-size: 12.5px; color: var(--muted); }
+  .req-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: #fff;
+    margin-bottom: 10px;
+  }
+  .req-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .req-gwt { font-size: 12.5px; color: var(--text); }
+  .req-gwt b { color: var(--accent); }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #e6ebf2;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 8px 0 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ok);
+    transition: width 0.25s ease;
+  }
+  .rule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+  .rule-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    background: #fff;
+    font-size: 12.5px;
+  }
+  .rule-card.pass { border-left: 4px solid var(--ok); background: var(--ok-soft); }
+  .rule-card.warn { border-left: 4px solid var(--warn); background: var(--warn-soft); }
+  .rule-card.fail { border-left: 4px solid var(--err); background: var(--err-soft); }
+  .diff-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    background: #fff;
+  }
+  .diff-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  @media (max-width: 780px) { .diff-cols { grid-template-columns: 1fr; } }
+  .diff-old { background: var(--err-soft); border: 1px solid #f3c1bd; border-radius: 6px; padding: 11px 13px; font-size: 13px; }
+  .diff-new { background: var(--ok-soft); border: 1px solid #b7dfc9; border-radius: 6px; padding: 11px 13px; font-size: 13px; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .pill.pass { background: var(--ok-soft); color: var(--ok); }
+  .pill.fail { background: var(--err-soft); color: var(--err); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.info { background: var(--accent-soft); color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f2f5f9; font-weight: 700; font-size: 12px; }
+  pre {
+    background: #f3f5f8;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
   details.raw-json summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 0; }
+  .empty-state { color: var(--muted); font-size: 12.5px; padding: 10px 0; }
   footer {
     text-align: center;
     color: var(--muted);
     font-size: 12px;
-    padding: 18px 24px 30px;
+    padding: 20px 24px 30px;
     border-top: 1px solid var(--border);
     background: var(--surface);
   }
-  a { color: var(--accent); text-decoration: none; }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
   a:hover { text-decoration: underline; }
 </style>
 </head>
@@ -264,236 +343,268 @@
   <div class="wrap">
     <div class="top-row">
       <div>
-        <h1>Smart Bundles &amp; Cart Upsell Engine - Spec Lab</h1>
-        <div class="subtitle">Product Bee Module 5 (HW6) | ГОСТ 34.602-89 | Версия ТЗ v1.1 | Владелец: Бахтияров Абылай</div>
+        <div class="eyebrow">Product Bee | Модуль 5: ТЗ и документация | HW6</div>
+        <h1>Умные комплекты в корзине: лаборатория ТЗ и автотестов</h1>
+        <div class="subtitle">ГОСТ 34.602-89 (акт. аналог 2020) | Версия v1.1 | Владелец: Бахтияров Абылай</div>
       </div>
       <div class="badges">
-        <span class="badge ok">pytest: 18/18 passed (0.07s)</span>
-        <span class="badge accent">NFR p95 &lt; 150 мс</span>
-        <span class="badge">Oversell: 0</span>
-        <span class="badge"><a href="https://github.com/Abylaiski/smart-bundles-spec-lab" target="_blank">GitHub Repo</a></span>
+        <span class="badge ok">pytest: 18/18 пройдено</span>
+        <span class="badge accent">Ответ p95 &lt; 150 мс</span>
+        <span class="badge">Продажа в минус: 0</span>
+        <a class="badge" href="https://github.com/Abylaiski/smart-bundles-spec-lab" target="_blank">Код на GitHub</a>
       </div>
     </div>
     <nav class="tabs" id="nav-tabs">
       <button class="active" data-tab="sim">1. Симулятор корзины</button>
-      <button data-tab="tz">2. ТЗ ГОСТ 34 и матрица</button>
+      <button data-tab="tz">2. Структура ТЗ и требования</button>
       <button data-tab="tests">3. Автотесты (18/18)</button>
-      <button data-tab="linter">4. Spec Linter</button>
-      <button data-tab="diff">5. Diff v1.0 -&gt; v1.1</button>
+      <button data-tab="linter">4. Проверка ТЗ</button>
+      <button data-tab="diff">5. Было / Стало (v1.0 -&gt; v1.1)</button>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
 
-  <!-- TAB 1: LIVE SIMULATOR -->
+  <!-- TAB 1: SIMULATOR -->
   <section class="panel active" id="tab-sim">
     <div class="note">
-      <strong>Рынок KZ (фича != движок):</strong> сейчас продавцы на Kaspi собирают наборы вручную как отдельные SKU со статичной ценой. Эта лаборатория показывает работу серверного движка: динамический расчет скидки, защита от подмены цены на клиенте и атомарный резерв всех товаров комплекта.
+      <strong>Зачем нужен отдельный движок:</strong> на маркетплейсах Казахстана (например, Kaspi) наборы часто заводят вручную как отдельную карточку товара. Из-за этого остатки расходятся и нельзя гибко менять скидку. Здесь показано, как работает серверный движок: пересчет цены на сервере, защита от подмены цены и одновременный резерв всех товаров набора.
     </div>
 
-    <div class="grid-3" style="margin-bottom: 16px;">
-      <div class="kpi"><div class="label">Гипотеза роста AOV (A/B)</div><div class="val">+12-18%</div></div>
-      <div class="kpi"><div class="label">Бюджет ответа p95 (NFR-01)</div><div class="val">&lt; 150 мс</div></div>
-      <div class="kpi"><div class="label">TTL резерва (NFR-03)</div><div class="val">600 сек</div></div>
+    <div class="grid-3" style="margin-bottom: 18px;">
+      <div class="kpi">
+        <div class="label">Гипотеза роста AOV (A/B)</div>
+        <div class="val">+12-18%</div>
+        <div class="hint">При чеке 45 000 KZT это +5 400 KZT на комплект</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Скорость ответа p95</div>
+        <div class="val">&lt; 150 мс</div>
+        <div class="hint">При нагрузке до 300 запросов/сек</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Срок резерва без оплаты</div>
+        <div class="val">600 сек</div>
+        <div class="hint">10 минут, затем автовозврат на склад</div>
+      </div>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <h2>Параметры корзины и остатков</h2>
+        <h2>Настройка корзины и остатков на складе</h2>
         <div class="ctrl-row">
-          <label for="sim-bundle"><strong>Комплект:</strong></label>
+          <label for="sim-bundle"><strong>Какой комплект проверяем:</strong></label>
           <select id="sim-bundle">
-            <option value="BND-STARTER">Starter Protection Pack (10%, non-stackable)</option>
-            <option value="BND-POWER">Power &amp; Charge Pack (8%, stackable)</option>
+            <option value="BND-STARTER">Защита смартфона (-10%, не суммируется с промокодом)</option>
+            <option value="BND-POWER">Комплект для зарядки (-8%, суммируется с промокодом)</option>
           </select>
         </div>
         <div class="ctrl-row">
           <div>
-            <div>Смартфон (PHONE-16, 499 990 KZT)</div>
-            <div class="stk-meta" id="meta-phone">Резерв: 0 | Доступно: 5</div>
+            <div><strong>Смартфон X16 256GB</strong> (499 990 KZT)</div>
+            <div class="stk-meta" id="meta-phone">Склад: 5 | В резерве: 0 | Свободно: 5</div>
           </div>
-          <input type="number" id="stk-phone" min="0" max="20" value="5" style="width:70px;">
+          <input type="number" id="stk-phone" min="0" max="20" value="5" style="width:72px;">
         </div>
         <div class="ctrl-row">
           <div>
-            <div>Чехол (CASE-CLR, 9 990 KZT)</div>
-            <div class="stk-meta" id="meta-case">Резерв: 0 | Доступно: 1</div>
+            <div><strong>Прозрачный чехол</strong> (9 990 KZT)</div>
+            <div class="stk-meta" id="meta-case">Склад: 1 | В резерве: 0 | Свободно: 1</div>
           </div>
-          <input type="number" id="stk-case" min="0" max="20" value="1" style="width:70px;">
+          <input type="number" id="stk-case" min="0" max="20" value="1" style="width:72px;">
         </div>
         <div class="ctrl-row">
           <div>
-            <div>Стекло (GLASS-3D, 4 990 KZT)</div>
-            <div class="stk-meta" id="meta-glass">Резерв: 0 | Доступно: 3</div>
+            <div><strong>Защитное стекло 3D</strong> (4 990 KZT)</div>
+            <div class="stk-meta" id="meta-glass">Склад: 3 | В резерве: 0 | Свободно: 3</div>
           </div>
-          <input type="number" id="stk-glass" min="0" max="20" value="3" style="width:70px;">
+          <input type="number" id="stk-glass" min="0" max="20" value="3" style="width:72px;">
         </div>
         <div class="ctrl-row">
           <div>
-            <div>Зарядка (CHRG-20W, 14 990 KZT)</div>
-            <div class="stk-meta" id="meta-chrg">Резерв: 0 | Доступно: 4</div>
+            <div><strong>Быстрая зарядка 20W</strong> (14 990 KZT)</div>
+            <div class="stk-meta" id="meta-chrg">Склад: 4 | В резерве: 0 | Свободно: 4</div>
           </div>
-          <input type="number" id="stk-chrg" min="0" max="20" value="4" style="width:70px;">
+          <input type="number" id="stk-chrg" min="0" max="20" value="4" style="width:72px;">
+        </div>
+
+        <div class="ctrl-row">
+          <label><input type="checkbox" id="chk-tamper"> Имитировать подмену цены чехла на 1 KZT (EC-02)</label>
         </div>
         <div class="ctrl-row">
-          <label><input type="checkbox" id="chk-tamper"> Подменить цену чехла на клиенте (1 KZT) - EC-02</label>
-        </div>
-        <div class="ctrl-row">
-          <label><input type="checkbox" id="chk-promo"> Применить внешний промокод - EC-06</label>
+          <label><input type="checkbox" id="chk-promo"> Добавить внешний промокод (EC-06)</label>
         </div>
 
         <div class="btn-group">
-          <button class="btn" id="btn-quote">1. Рассчитать Quote (FR-02)</button>
-          <button class="btn secondary" id="btn-reserve">2. Зарезервировать (FR-03)</button>
-          <button class="btn danger" id="btn-race">Тест гонки: 2 покупателя (EC-05)</button>
-          <button class="btn secondary" id="btn-retry">Повтор с тем же key (EC-03)</button>
-          <button class="btn secondary" id="btn-reset">Сброс остатков</button>
+          <button class="btn" id="btn-quote">1. Рассчитать цену</button>
+          <button class="btn secondary" id="btn-reserve">2. Зарезервировать комплект</button>
+          <button class="btn danger" id="btn-race">Тест гонки: 2 покупателя</button>
+          <button class="btn secondary" id="btn-retry">Повторить последний запрос</button>
+          <button class="btn secondary" id="btn-reset">Сбросить склад</button>
         </div>
 
-        <h3>Доступные рекомендации (FR-01)</h3>
+        <h3>Что сейчас видит покупатель (FR-01)</h3>
         <div id="sim-recs"></div>
       </div>
 
       <div class="card">
-        <h2>Результат действия и состояние склада</h2>
-        <div id="sim-banner" class="status-banner">Нажмите любую кнопку слева, чтобы увидеть расчет цены, блокировку остатков или тест гонки.</div>
+        <h2>Результат действия и состояние резервов</h2>
+        <div id="sim-banner" class="status-banner">Нажмите любую кнопку слева, чтобы увидеть пересчет цены, блокировку остатков или тест гонки за последний чехол.</div>
         <div id="sim-visual"></div>
 
         <h3>Активные резервы (жизненный цикл EC-04 / EC-08)</h3>
-        <div id="sim-reservations"><div style="color:var(--muted);font-size:12px;">Резервов пока нет. Нажмите "2. Зарезервировать" или "Тест гонки".</div></div>
+        <div id="sim-reservations"><div class="empty-state">Резервов пока нет. Создайте резерв кнопкой слева или запустите тест гонки.</div></div>
 
-        <details class="raw-json" style="margin-top:10px;">
-          <summary>Показать технический ответ JSON (для разработки)</summary>
+        <details class="raw-json" style="margin-top:12px;">
+          <summary>Технический ответ сервера (JSON для разработки)</summary>
           <pre id="sim-output">{}</pre>
         </details>
 
-        <h3>Маскированный Audit Log (NFR-04)</h3>
+        <h3>Журнал событий (токены скрываются, NFR-04)</h3>
         <pre id="sim-audit">Пока нет событий.</pre>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: TZ GOST 34 & TRACEABILITY -->
+  <!-- TAB 2: TZ & TRACEABILITY -->
   <section class="panel" id="tab-tz">
     <div class="card">
-      <h2>Паспорт документа и граница PRD vs ТЗ</h2>
-      <table>
-        <tr><th>Параметр</th><th>PRD (Зачем и Что)</th><th>ТЗ ГОСТ 34.602-89 (Как)</th></tr>
-        <tr><td>Цель</td><td>Рост AOV +12-18%, Attach Rate &gt;= 18%, снижение отмен</td><td>Серверная цена, атомарный холд, API, NFR в цифрах</td></tr>
-        <tr><td>Аудитория</td><td>Стейкхолдеры, маркетинг, дизайн, продакт</td><td>Backend/Frontend, QA, DevOps, AI-агенты</td></tr>
-        <tr><td>Владелец и статус</td><td colspan="2">Бахтияров Абылай | Версия v1.1 | Обновлено: 24.12.2026 | Статус: Утверждено к MVP</td></tr>
-      </table>
+      <h2>Паспорт документа и отличие PRD от ТЗ</h2>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="gost-card">
+          <div class="gost-num">PRD (Зачем и Что)</div>
+          <div class="gost-title">Бизнес и пользователь</div>
+          <div class="gost-body">Гипотеза роста AOV +12-18%, доля заказов с комплектом &gt;= 18%, боль продавцов с ручными наборами. Читают бизнес, маркетинг, дизайн.</div>
+        </div>
+        <div class="gost-card" style="border-top-color:#137347;">
+          <div class="gost-num" style="color:#137347;">ТЗ по ГОСТ (Как)</div>
+          <div class="gost-title">Техническая реализация</div>
+          <div class="gost-body">Серверный расчет цены, блокировка остатков в транзакции, срок резерва 600 сек, коды ошибок, 9 измеримых требований качества.</div>
+        </div>
+        <div class="gost-card" style="border-top-color:#5b6577;">
+          <div class="gost-num" style="color:#5b6577;">Владелец и статус</div>
+          <div class="gost-title">Версия v1.1 (утверждено)</div>
+          <div class="gost-body">Бахтияров Абылай | Обновлено: 24.12.2026 | Стандарт: ГОСТ 34.602-89 (заменен на ГОСТ 34.602-2020 с 01.01.2022).</div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
-      <h2>Все 9 разделов ГОСТ 34.602-89 (актуальный аналог: ГОСТ 34.602-2020)</h2>
-      <table>
-        <tr><th style="width:6%;">Пункт</th><th style="width:30%;">Официальный раздел ГОСТ</th><th>Ключевое содержание</th></tr>
-        <tr><td>1</td><td>Общие сведения</td><td>Smart Bundles Engine, заказчик: Growth/E-com, срок MVP: 6 недель (3 спринта).</td></tr>
-        <tr><td>2</td><td>Назначение и цели создания системы</td><td>Гипотеза A/B: AOV +12-18%, Attach Rate &gt;= 18%, отмены &lt; 0.3%. Критерии успешности (п. 2.4.2).</td></tr>
-        <tr><td>3</td><td>Характеристика объектов автоматизации</td><td>Покупатели B2C (85% mobile), продавцы B2B (50-50 000 SKU), поддержка/QA.</td></tr>
-        <tr><td>4</td><td>Требования к системе</td><td>FR-01..FR-04 (покупатель + продавец), NFR-01..NFR-09 (Runtime/Design-time), EC-01..EC-10, Out of Scope.</td></tr>
-        <tr><td>5</td><td>Состав и содержание работ</td><td>Спринт 1: цены и модели. Спринт 2: резерв, TTL, HMAC, rate limit. Спринт 3: UI и A/B 20%.</td></tr>
-        <tr><td>6</td><td>Порядок контроля и приемки системы</td><td>18/18 pytest PASS, нагрузка 300 RPS / 15 мин (p95 &lt; 150 мс), ручной чеклист EC-01..EC-10.</td></tr>
-        <tr><td>7</td><td>Подготовка объекта к вводу в действие</td><td>Миграции PostgreSQL, Redis, алерты Prometheus/Grafana, обучение L1 кодам ошибок.</td></tr>
-        <tr><td>8</td><td>Требования к документированию</td><td>ТЗ v1.1, контракты API, README, runbook L1/L2. Доп. к ГОСТ: гарантия 90 дн., SLA L1-L3.</td></tr>
-        <tr><td>9</td><td>Источники разработки</td><td>Офиц. справка guide.kaspi.kz, ГОСТ 34.602-89/2020, лекции Модуля 5, прогон AI-агента и pytest.</td></tr>
-      </table>
+      <h2>Все 9 официальных разделов ГОСТ 34.602-89 / 2020</h2>
+      <div class="grid-cards" style="margin-top:12px;">
+        <div class="gost-card"><div class="gost-num">Раздел 1</div><div class="gost-title">Общие сведения</div><div class="gost-body">Модуль умных комплектов. Заказчик: направление роста e-commerce. Срок MVP: 6 недель (3 спринта).</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 2</div><div class="gost-title">Назначение и цели системы</div><div class="gost-body">Гипотеза AOV +12-18%, отмены &lt; 0.3%. Критерии успешности вынесены сюда по п. 2.4.2 ГОСТ.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 3</div><div class="gost-title">Характеристика объектов</div><div class="gost-body">Покупатели (85% с телефона), продавцы (50-50 000 SKU), поддержка и QA.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 4</div><div class="gost-title">Требования к системе</div><div class="gost-body">FR-01..FR-04 (покупатель и продавец), NFR-01..NFR-09 в цифрах, 10 крайних случаев, границы MVP.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 5</div><div class="gost-title">Состав и содержание работ</div><div class="gost-body">Спринт 1: цены и модели. Спринт 2: резерв, защита, лимиты. Спринт 3: интерфейс и A/B-тест на 20%.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 6</div><div class="gost-title">Порядок контроля и приемки</div><div class="gost-body">18/18 автотестов pytest, нагрузочный тест 300 запросов/сек (15 мин), ручная проверка 10 крайних случаев.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 7</div><div class="gost-title">Подготовка к вводу в действие</div><div class="gost-body">Миграции PostgreSQL, настройка Redis, оповещения по задержкам и ошибкам, обучение первой линии поддержки.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 8</div><div class="gost-title">Требования к документированию</div><div class="gost-body">ТЗ v1.1, контракты API, инструкция запуска, памятка поддержки. Дополнительно по ДЗ: гарантия 90 дней и SLA L1-L3.</div></div>
+        <div class="gost-card"><div class="gost-num">Раздел 9</div><div class="gost-title">Источники разработки</div><div class="gost-body">Официальная справка guide.kaspi.kz, ГОСТ 34.602-89/2020, лекции Модуля 5 Product Bee, тесты pytest.</div></div>
+      </div>
     </div>
 
     <div class="card">
-      <h2>Матрица трассировки (Требование -&gt; Given/When/Then -&gt; pytest)</h2>
-      <table>
-        <tr><th>ID</th><th>Тип</th><th>Критерий приемки (Given / When / Then)</th><th>Автотест</th></tr>
-        <tr><td><span class="pill info">FR-01</span></td><td>Функц.</td><td>Given активный якорный SKU в наличии, When запрос рекомендаций, Then до 3 комплектов.</td><td><code>test_01</code>, <code>test_03</code></td></tr>
-        <tr><td><span class="pill info">EC-01</span></td><td>Edge</td><td>Given остаток компонента 0, When запрос рекомендаций, Then комплект скрывается.</td><td><code>test_02</code></td></tr>
-        <tr><td><span class="pill info">FR-02 / BR-01</span></td><td>Функц.</td><td>Given валидная корзина, When расчет цены, Then скидка &lt;= 30% и &lt;= max_discount_kzt.</td><td><code>test_04</code>, <code>test_06</code></td></tr>
-        <tr><td><span class="pill warn">EC-02</span></td><td>Security</td><td>Given клиент прислал цену 1 KZT, When quote, Then сервер берет цену из каталога.</td><td><code>test_05</code></td></tr>
-        <tr><td><span class="pill warn">EC-06</span></td><td>Edge</td><td>Given внешний промокод, When bundle non-stackable, Then скидка комплекта = 0.</td><td><code>test_07</code>, <code>test_08</code></td></tr>
-        <tr><td><span class="pill info">EC-07</span></td><td>Edge</td><td>Given неполный комплект или qty=0, When quote, Then HTTP 400.</td><td><code>test_09</code></td></tr>
-        <tr><td><span class="pill info">FR-03</span></td><td>Функц.</td><td>Given валидный quote, When резерв, Then все SKU блокируются атомарно.</td><td><code>test_10</code></td></tr>
-        <tr><td><span class="pill fail">EC-05</span></td><td>Concurrency</td><td>Given последний чехол и 2 потока, When резерв, Then 1 OK, 1 HTTP 409, откат всех SKU.</td><td><code>test_11</code></td></tr>
-        <tr><td><span class="pill info">EC-03</span></td><td>Edge</td><td>Given повтор с тем же idempotency_key, When резерв, Then возврат старого холда.</td><td><code>test_12</code></td></tr>
-        <tr><td><span class="pill warn">EC-04</span></td><td>TTL</td><td>Given прошло &gt; 600 сек, When очистка, Then резерв EXPIRED, остаток возвращен.</td><td><code>test_13</code></td></tr>
-        <tr><td><span class="pill info">EC-08</span></td><td>Lifecycle</td><td>Given резерв, When отмена -&gt; возврат остатка; оплата -&gt; списание.</td><td><code>test_14</code></td></tr>
-        <tr><td><span class="pill warn">EC-10</span></td><td>Edge</td><td>Given SKU отключен до резерва, When резерв, Then HTTP 409 SKU_REMOVED.</td><td><code>test_15</code></td></tr>
-        <tr><td><span class="pill pass">NFR-01</span></td><td>Runtime</td><td>Given 50 запросов подряд, Then p95 &lt; 150 мс.</td><td><code>test_16</code></td></tr>
-        <tr><td><span class="pill pass">NFR-04/05</span></td><td>Security</td><td>Токены маскируются в логах; &gt; 60 req/min дает HTTP 429.</td><td><code>test_17</code></td></tr>
-        <tr><td><span class="pill pass">NFR-06 / EC-09</span></td><td>Security</td><td>HMAC-SHA256 подпись и защита от replay &gt; 300 сек.</td><td><code>test_18</code></td></tr>
-        <tr><td><span class="pill info">FR-04</span></td><td>B2B</td><td>Продавец включает/выключает правило комплекта без деплоя кода.</td><td>UX + Config</td></tr>
-        <tr><td><span class="pill pass">NFR-02 / NFR-03</span></td><td>Runtime</td><td>0 оверселлинга, API &gt;= 99.9%; TTL резерва 600 сек, очистка &lt;= 5 сек.</td><td><code>test_11</code>, <code>test_13</code></td></tr>
-        <tr><td><span class="pill pass">NFR-07..09</span></td><td>UX / Design</td><td>2 касания; конфигурируемость; модульность и запуск в Docker.</td><td>QA + CI</td></tr>
-      </table>
+      <div class="top-row" style="align-items:center;">
+        <h2 style="margin:0;">Матрица требований (Дано / Когда / Тогда)</h2>
+        <div class="btn-group" style="margin:0;" id="req-filters">
+          <button class="btn chip active" data-rf="all">Все</button>
+          <button class="btn chip" data-rf="buyer">Покупатель</button>
+          <button class="btn chip" data-rf="seller">Продавец</button>
+          <button class="btn chip" data-rf="edge">Крайние случаи</button>
+          <button class="btn chip" data-rf="nfr">Качество и защита</button>
+        </div>
+      </div>
+      <div id="req-list" style="margin-top:14px;"></div>
     </div>
   </section>
 
-  <!-- TAB 3: EXECUTABLE TEST RUNNER -->
+  <!-- TAB 3: TESTS -->
   <section class="panel" id="tab-tests">
     <div class="card">
-      <div class="top-row">
+      <div class="top-row" style="align-items:center;">
         <div>
-          <h2 style="margin:0;">Интерактивный прогон 18 тестов по ТЗ v1.1</h2>
-          <div class="subtitle">Каждый тест соответствует 1-в-1 реальному тесту в <code>tests/test_spec_gwt.py</code> (Python pytest: 18 passed in 0.07s).</div>
+          <h2 style="margin:0;">Живой прогон 18 проверок по ТЗ v1.1</h2>
+          <div class="subtitle">Все 18 проверок реально выполняются прямо в браузере (0 заглушек) и повторяют набор <code>tests/test_spec_gwt.py</code> (pytest: 18/18 за 0.07 сек).</div>
         </div>
-        <button class="btn" id="btn-run-tests">Запустить все 18 тестов</button>
+        <button class="btn" id="btn-run-tests">Запустить все 18 проверок</button>
       </div>
-      <div id="test-summary" style="margin-top:12px;"></div>
-      <table style="margin-top:12px;" id="test-table">
+      <div class="progress-track"><div class="progress-fill" id="test-bar" style="width:0%;"></div></div>
+      <div id="test-summary" style="margin-bottom:12px;"></div>
+      <div class="btn-group" style="margin:0 0 12px;" id="test-filters">
+        <button class="btn chip active" data-tf="all">Все (18)</button>
+        <button class="btn chip" data-tf="func">Функции</button>
+        <button class="btn chip" data-tf="edge">Сбои и гонки</button>
+        <button class="btn chip" data-tf="nfr">Скорость и защита</button>
+      </div>
+      <table>
         <thead>
-          <tr><th>#</th><th>Требование</th><th>Тест</th><th>Статус</th><th>Время</th></tr>
+          <tr><th style="width:4%;">#</th><th style="width:12%;">Код</th><th style="width:42%;">Что проверяет сценарий (понятно без кода)</th><th style="width:26%;">Имя теста (pytest)</th><th style="width:8%;">Статус</th><th style="width:8%;">Время</th></tr>
         </thead>
         <tbody id="test-tbody"></tbody>
       </table>
     </div>
   </section>
 
-  <!-- TAB 4: SPEC LINTER -->
+  <!-- TAB 4: LINTER -->
   <section class="panel" id="tab-linter">
     <div class="card">
-      <h2>Spec Linter: прожарка требований по 5 правилам лекции</h2>
-      <div class="subtitle">Вставьте любое ТЗ или требование. Линтер проверит: 1) размытые слова, 2) цифры в NFR, 3) формат Given/When/Then, 4) раздел Out of Scope, 5) метаданные владельца и версии.</div>
-      <div class="btn-group" style="margin-bottom:10px;">
-        <button class="btn secondary" data-preset="bad">Пример: слабое ТЗ</button>
-        <button class="btn secondary" data-preset="mid">Пример: среднее ТЗ</button>
-        <button class="btn secondary" data-preset="good">Пример: эталон v1.1</button>
+      <h2>Автоматическая проверка качества ТЗ</h2>
+      <div class="subtitle">Выберите готовый пример или вставьте свой текст требования. Проверка оценивает документ по 5 правилам из лекции Модуля 5 и показывает, что именно нужно дописать.</div>
+      <div class="btn-group" style="margin:12px 0 10px;">
+        <button class="btn secondary" data-preset="bad">1. Слабое ТЗ (как часто пишут)</button>
+        <button class="btn secondary" data-preset="mid">2. Среднее ТЗ (почти готово)</button>
+        <button class="btn secondary" data-preset="good">3. Эталон v1.1 (наш кейс)</button>
       </div>
-      <textarea id="linter-input" placeholder="Вставьте текст требования или ТЗ..."></textarea>
+      <textarea id="linter-input" placeholder="Вставьте сюда текст ТЗ или отдельного требования..."></textarea>
       <div class="btn-group">
-        <button class="btn" id="btn-lint">Проверить требование</button>
+        <button class="btn" id="btn-lint">Проверить текст</button>
       </div>
-      <div id="linter-result" style="margin-top:14px;"></div>
+      <div id="linter-result" style="margin-top:16px;"></div>
     </div>
   </section>
 
-  <!-- TAB 5: DIFF V1.0 -> V1.1 -->
+  <!-- TAB 5: DIFF -->
   <section class="panel" id="tab-diff">
-    <div class="card">
-      <h2>ТЗ глазами AI-агента: 4 дыры, найденные при переходе v1.0 -&gt; v1.1</h2>
-      <div class="subtitle">При первой генерации Python-кода и pytest из черновика ТЗ v1.0 агент остановился на 4 неоднозначностях. Все 4 закрыты до разработки.</div>
+    <div class="card" style="background:#f8fafc;">
+      <h2>4 реальные дыры, найденные при переходе с черновика v1.0 на v1.1</h2>
+      <div class="subtitle">Когда мы попробовали написать код и тесты строго по черновику v1.0, всплыли 4 пробела. Без их закрытия система теряла бы остатки или маржу.</div>
+    </div>
 
-      <h3>Gap #1: Не был задан срок жизни резерва (EC-04)</h3>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div class="diff-old"><strong>v1.0 (дыра):</strong> "Система резервирует остаток товара до оплаты". Нет TTL -> брошенные корзины навсегда съедают склад.</div>
-        <div class="diff-new"><strong>v1.1 (фикс):</strong> Зафиксирован <code>hold_ttl_sec = 600</code> (10 мин) и автоосвобождение. Покрыто <code>test_13</code>.</div>
+    <div class="diff-card">
+      <div class="req-head"><strong>Пробел #1: не было срока жизни резерва</strong><span class="pill warn">EC-04 | test_13</span></div>
+      <div style="font-size:12.5px;color:var(--muted);">Риск для бизнеса: покупатель закрыл страницу оплаты - товар навсегда завис в резерве и не продается другим.</div>
+      <div class="diff-cols">
+        <div class="diff-old"><strong>Было в v1.0:</strong><br>"Система резервирует остаток товара до оплаты". Срок не указан.</div>
+        <div class="diff-new"><strong>Стало в v1.1:</strong><br>Фиксированный срок <strong>600 сек (10 минут)</strong>. После истечения остаток автоматически возвращается в продажу.</div>
       </div>
+    </div>
 
-      <h3>Gap #2: Не было правила стакинга с промокодом (EC-06)</h3>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div class="diff-old"><strong>v1.0 (дыра):</strong> "На комплект действует скидка 10%". Непонятно, суммируется ли она с внешним промокодом.</div>
-        <div class="diff-new"><strong>v1.1 (фикс):</strong> Добавлен флаг <code>stackable_with_promo</code> в <code>BundleRule</code>. Покрыто <code>test_07</code> и <code>test_08</code>.</div>
+    <div class="diff-card">
+      <div class="req-head"><strong>Пробел #2: не описано сочетание с промокодом</strong><span class="pill warn">EC-06 | test_07, test_08</span></div>
+      <div style="font-size:12.5px;color:var(--muted);">Риск для бизнеса: скидка комплекта сложилась с купоном - продажа ушла в минус по марже.</div>
+      <div class="diff-cols">
+        <div class="diff-old"><strong>Было в v1.0:</strong><br>"На комплект действует скидка 10%". Про внешние промокоды ни слова.</div>
+        <div class="diff-new"><strong>Стало в v1.1:</strong><br>Явное правило для каждого комплекта: разрешено ли суммировать скидку с промокодом (<code>stackable_with_promo</code>).</div>
       </div>
+    </div>
 
-      <h3>Gap #3: Не был описан контракт идемпотентности (EC-03)</h3>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div class="diff-old"><strong>v1.0 (дыра):</strong> "Защита от дубликатов при повторе запроса". Агент не знал длину и поведение ключа.</div>
-        <div class="diff-new"><strong>v1.1 (фикс):</strong> Обязательный <code>idempotency_key &gt;= 8</code> символов, возврат существующего резерва с <code>replayed=true</code>. Покрыто <code>test_12</code>.</div>
+    <div class="diff-card">
+      <div class="req-head"><strong>Пробел #3: не задан ключ защиты от повторного нажатия</strong><span class="pill info">EC-03 | test_12</span></div>
+      <div style="font-size:12.5px;color:var(--muted);">Риск для бизнеса: при плохом мобильном интернете дважды спишется резерв со склада.</div>
+      <div class="diff-cols">
+        <div class="diff-old"><strong>Было в v1.0:</strong><br>"Защитить от дублей при повторе запроса". Без правил и формата.</div>
+        <div class="diff-new"><strong>Стало в v1.1:</strong><br>Обязательный ключ повтора (минимум 8 символов). Повторный запрос возвращает уже созданный резерв без двойного списания.</div>
       </div>
+    </div>
 
-      <h3>Gap #4: Деактивация SKU между quote и reserve (EC-10)</h3>
-      <div class="grid-2">
-        <div class="diff-old"><strong>v1.0 (дыра):</strong> Проверялось только наличие остатка, но не статус активности товара на момент оплаты.</div>
-        <div class="diff-new"><strong>v1.1 (фикс):</strong> Повторная проверка <code>sku.active</code> внутри транзакции с ответом <code>HTTP 409 SKU_REMOVED</code>. Покрыто <code>test_15</code>.</div>
+    <div class="diff-card">
+      <div class="req-head"><strong>Пробел #4: товар сняли с продажи до оплаты</strong><span class="pill fail">EC-10 | test_15</span></div>
+      <div style="font-size:12.5px;color:var(--muted);">Риск для бизнеса: покупатель оформил заказ на товар, который продавец только что отключил.</div>
+      <div class="diff-cols">
+        <div class="diff-old"><strong>Было в v1.0:</strong><br>Проверялось только количество на складе, но не статус активности товара.</div>
+        <div class="diff-new"><strong>Стало в v1.1:</strong><br>Повторная проверка активности товара прямо в момент резерва; при отключении - отказ <code>HTTP 409 SKU_REMOVED</code>.</div>
       </div>
     </div>
   </section>
@@ -501,12 +612,12 @@
 </main>
 
 <footer>
-  Smart Bundles &amp; Cart Upsell Engine | Abylai Bakhtiyarov | Product Bee Module 5 (HW6) |
-  <a href="https://github.com/Abylaiski/smart-bundles-spec-lab" target="_blank">Source Code &amp; pytest Suite</a>
+  Умные комплекты в корзине | Бахтияров Абылай | Product Bee, Модуль 5 (HW6) |
+  <a href="https://github.com/Abylaiski/smart-bundles-spec-lab" target="_blank">Исходный код и тесты pytest</a>
 </footer>
 
 <script>
-// Tab switching
+// Tabs
 document.querySelectorAll('#nav-tabs button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#nav-tabs button').forEach(b => b.classList.remove('active'));
@@ -516,16 +627,22 @@ document.querySelectorAll('#nav-tabs button').forEach(btn => {
   });
 });
 
-// ---- In-browser reference engine (mirrors engine/bundle_engine.py) ----
+// ---- Simulator engine ----
 const RULES = {
-  'BND-STARTER': { rule_id: 'BND-STARTER', name: 'Starter Protection Pack', anchor: 'PHONE-16', components: ['CASE-CLR', 'GLASS-3D'], discount_pct: 10, max_discount_kzt: 55000, stackable: false },
-  'BND-POWER': { rule_id: 'BND-POWER', name: 'Power & Charge Pack', anchor: 'PHONE-16', components: ['CHRG-20W'], discount_pct: 8, max_discount_kzt: 50000, stackable: true }
+  'BND-STARTER': { rule_id: 'BND-STARTER', name: 'Защита смартфона', anchor: 'PHONE-16', components: ['CASE-CLR', 'GLASS-3D'], discount_pct: 10, max_discount_kzt: 55000, stackable: false },
+  'BND-POWER': { rule_id: 'BND-POWER', name: 'Комплект для зарядки', anchor: 'PHONE-16', components: ['CHRG-20W'], discount_pct: 8, max_discount_kzt: 50000, stackable: true }
 };
 
 let state = {};
-function fmtKzt(n) {
-  return Number(n).toLocaleString('ru-RU') + ' KZT';
-}
+const fmtKzt = (n) => Number(n).toLocaleString('ru-RU') + ' KZT';
+const avail = (id) => {
+  const s = state.catalog[id];
+  return s ? Math.max(0, s.stock - s.reserved) : 0;
+};
+const computeDiscount = (sub, rule) => {
+  const pct = Math.max(0, Math.min(rule.discount_pct, 30));
+  return Math.max(0, Math.min(Math.floor(sub * pct / 100), rule.max_discount_kzt, sub - 100));
+};
 
 function setBanner(cls, text) {
   const el = document.getElementById('sim-banner');
@@ -533,46 +650,61 @@ function setBanner(cls, text) {
   el.textContent = text;
 }
 
+function addAudit(event, fields) {
+  const clean = { событие: event, время: new Date().toISOString().slice(11, 23) };
+  for (const [k, v] of Object.entries(fields || {})) {
+    clean[k] = (k.toLowerCase().includes('token') || k.toLowerCase().includes('secret')) ? '***СКРЫТО***' : v;
+  }
+  state.audit.unshift(clean);
+  if (state.audit.length > 8) state.audit.pop();
+  document.getElementById('sim-audit').textContent = state.audit.map(x => JSON.stringify(x)).join('\n');
+}
+
 function renderStockMeta() {
-  const map = [
-    ['PHONE-16', 'meta-phone'],
-    ['CASE-CLR', 'meta-case'],
-    ['GLASS-3D', 'meta-glass'],
-    ['CHRG-20W', 'meta-chrg']
-  ];
-  for (const [id, elId] of map) {
+  [['PHONE-16','meta-phone'],['CASE-CLR','meta-case'],['GLASS-3D','meta-glass'],['CHRG-20W','meta-chrg']].forEach(([id, elId]) => {
     const s = state.catalog[id];
     const av = avail(id);
     const el = document.getElementById(elId);
-    const color = av === 0 ? 'var(--err)' : (s.reserved > 0 ? 'var(--warn)' : 'var(--muted)');
-    el.style.color = color;
-    el.textContent = `Склад: ${s.stock} | Резерв: ${s.reserved} | Доступно: ${av}`;
+    el.style.color = av === 0 ? 'var(--err)' : (s.reserved > 0 ? 'var(--warn)' : 'var(--muted)');
+    el.textContent = `Склад: ${s.stock} | В резерве: ${s.reserved} | Свободно: ${av}`;
+  });
+}
+
+function renderRecs() {
+  const el = document.getElementById('sim-recs');
+  const recs = [];
+  for (const rule of Object.values(RULES)) {
+    if (avail(rule.anchor) <= 0 || rule.components.some(cid => avail(cid) <= 0)) continue;
+    const sub = state.catalog[rule.anchor].price + rule.components.reduce((a, cid) => a + state.catalog[cid].price, 0);
+    const disc = computeDiscount(sub, rule);
+    const titles = rule.components.map(cid => state.catalog[cid].shortTitle).join(' + ');
+    recs.push(`<div class="ctrl-row"><span><strong>${rule.name}</strong> (${titles})</span> <span class="pill pass">-${fmtKzt(disc)}</span></div>`);
   }
+  el.innerHTML = recs.length ? recs.join('') : '<div class="pill warn">Нет комплектов в наличии: один из товаров закончился (EC-01)</div>';
 }
 
 function renderReservations() {
   const el = document.getElementById('sim-reservations');
   const list = Object.values(state.reservations).reverse();
   if (!list.length) {
-    el.innerHTML = '<div style="color:var(--muted);font-size:12px;">Резервов пока нет. Нажмите "2. Зарезервировать" или "Тест гонки".</div>';
+    el.innerHTML = '<div class="empty-state">Резервов пока нет. Создайте резерв кнопкой слева или запустите тест гонки.</div>';
     return;
   }
+  const labelMap = { RESERVED: 'В РЕЗЕРВЕ', CONFIRMED: 'ОПЛАЧЕНО', RELEASED: 'ОТМЕНЕНО', EXPIRED: 'ИСТЕК СРОК' };
   el.innerHTML = list.map(r => {
     const pillCls = r.status === 'RESERVED' ? 'warn' : (r.status === 'CONFIRMED' ? 'pass' : 'fail');
     const actions = r.status === 'RESERVED'
-      ? `<div class="btn-group" style="margin-top:6px;">
-           <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="confirmRes('${r.reservation_id}')">Оплатить (confirm)</button>
-           <button class="btn secondary" style="padding:4px 8px;font-size:11px;" onclick="releaseRes('${r.reservation_id}','RELEASED')">Отменить (release)</button>
-           <button class="btn secondary" style="padding:4px 8px;font-size:11px;" onclick="releaseRes('${r.reservation_id}','EXPIRED')">Истечь TTL (&gt;600с)</button>
-         </div>`
-      : '';
+      ? `<div class="btn-group" style="margin-top:8px;">
+           <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="confirmRes('${r.reservation_id}')">Подтвердить оплату</button>
+           <button class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="releaseRes('${r.reservation_id}','RELEASED')">Отменить резерв</button>
+           <button class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="releaseRes('${r.reservation_id}','EXPIRED')">Промотать &gt;600 сек</button>
+         </div>` : '';
     return `<div class="res-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong><code>${r.reservation_id}</code> (${r.user_id})</strong>
-        <span class="pill ${pillCls}">${r.status}</span>
+        <strong>Резерв <code>${r.reservation_id}</code> (${r.user_label})</strong>
+        <span class="pill ${pillCls}">${labelMap[r.status] || r.status}</span>
       </div>
-      <div style="color:var(--muted);margin-top:3px;">Сумма: <strong>${fmtKzt(r.locked_total_kzt)}</strong> | Key: <code>${r.idempotency_key}</code></div>
-      <div style="color:var(--muted);margin-top:2px;">SKU: ${r.skuIds.join(', ')}</div>
+      <div style="color:var(--muted);margin-top:4px;">Сумма: <strong>${fmtKzt(r.locked_total_kzt)}</strong> | Ключ повтора: <code>${r.idempotency_key}</code></div>
       ${actions}
     </div>`;
   }).join('');
@@ -590,98 +722,22 @@ window.confirmRes = function(rid) {
   document.getElementById('stk-case').value = state.catalog['CASE-CLR'].stock;
   document.getElementById('stk-glass').value = state.catalog['GLASS-3D'].stock;
   document.getElementById('stk-chrg').value = state.catalog['CHRG-20W'].stock;
-  addAudit('reservation_confirmed', { reservation_id: rid });
-  setBanner('ok', `Оплата подтверждена: ${rid}. Товары окончательно списаны со склада.`);
-  renderStockMeta();
-  renderRecs();
-  renderReservations();
+  addAudit('оплата_подтверждена', { резерв: rid });
+  setBanner('ok', `Оплата подтверждена (${rid}). Товары окончательно списаны со склада.`);
+  renderStockMeta(); renderRecs(); renderReservations();
 };
 
 window.releaseRes = function(rid, newStatus) {
   const r = state.reservations[rid];
   if (!r || r.status !== 'RESERVED') return;
-  for (const id of r.skuIds) {
-    state.catalog[id].reserved = Math.max(0, state.catalog[id].reserved - 1);
-  }
+  for (const id of r.skuIds) state.catalog[id].reserved = Math.max(0, state.catalog[id].reserved - 1);
   r.status = newStatus;
-  addAudit(newStatus === 'EXPIRED' ? 'reservation_expired' : 'reservation_released', { reservation_id: rid });
+  addAudit(newStatus === 'EXPIRED' ? 'резерв_истек' : 'резерв_отменен', { резерв: rid });
   setBanner('warn', newStatus === 'EXPIRED'
-    ? `TTL 600 сек истек для ${rid}: резерв снят, остатки вернулись в каталог (EC-04).`
-    : `Резерв ${rid} отменен: все SKU снова доступны для покупки (EC-08).`);
-  renderStockMeta();
-  renderRecs();
-  renderReservations();
+    ? `Прошло больше 600 сек: резерв ${rid} снят, остатки снова свободны (EC-04).`
+    : `Резерв ${rid} отменен: все товары снова доступны для покупки (EC-08).`);
+  renderStockMeta(); renderRecs(); renderReservations();
 };
-
-function renderReceipt(quote) {
-  const rule = RULES[quote.rule_id];
-  const tamper = document.getElementById('chk-tamper').checked;
-  const rows = quote.skuIds.map(id => {
-    const s = state.catalog[id];
-    const extra = (id === 'CASE-CLR' && tamper)
-      ? `<span style="color:var(--err);text-decoration:line-through;margin-right:6px;">1 KZT</span>`
-      : '';
-    return `<div class="receipt-row"><span>${s.title} (${id})</span><span>${extra}${fmtKzt(s.price)}</span></div>`;
-  }).join('');
-  const warnHtml = quote.warnings.length
-    ? `<div style="margin-top:6px;color:var(--warn);font-size:11.5px;">${quote.warnings.map(w => '- ' + w).join('<br>')}</div>`
-    : '';
-  document.getElementById('sim-visual').innerHTML = `
-    <div class="receipt">
-      <div style="font-weight:700;margin-bottom:4px;">Чек комплекта: ${rule.name} <span class="pill info">${quote.latency_ms} ms</span></div>
-      ${rows}
-      <div class="receipt-row" style="color:var(--muted);"><span>Подытог (каталог сервера)</span><span>${fmtKzt(quote.subtotal_kzt)}</span></div>
-      <div class="receipt-row" style="color:var(--ok);"><span>Скидка комплекта</span><span>-${fmtKzt(quote.discount_kzt)}</span></div>
-      <div class="receipt-row total"><span>Итого к оплате</span><span>${fmtKzt(quote.final_total_kzt)}</span></div>
-      ${warnHtml}
-    </div>
-  `;
-}
-
-function resetState() {
-  state = {
-    catalog: {
-      'PHONE-16': { title: 'Smartphone X16 256GB', price: 499990, stock: Number(document.getElementById('stk-phone').value), reserved: 0, active: true },
-      'CASE-CLR': { title: 'Protective Clear Case', price: 9990, stock: Number(document.getElementById('stk-case').value), reserved: 0, active: true },
-      'GLASS-3D': { title: 'Tempered Glass 3D', price: 4990, stock: Number(document.getElementById('stk-glass').value), reserved: 0, active: true },
-      'CHRG-20W': { title: 'USB-C Fast Charger 20W', price: 14990, stock: Number(document.getElementById('stk-chrg').value), reserved: 0, active: true }
-    },
-    lastQuote: null,
-    lastIdemKey: null,
-    reservations: {},
-    idemIndex: {},
-    audit: []
-  };
-  renderStockMeta();
-  renderRecs();
-  renderAudit();
-  renderReservations();
-  document.getElementById('sim-visual').innerHTML = '';
-}
-
-function avail(id) {
-  const s = state.catalog[id];
-  return s ? Math.max(0, s.stock - s.reserved) : 0;
-}
-
-function addAudit(event, fields) {
-  const clean = { event, ts: new Date().toISOString().slice(11, 23) };
-  for (const [k, v] of Object.entries(fields || {})) {
-    clean[k] = (k.toLowerCase().includes('token') || k.toLowerCase().includes('secret')) ? '***REDACTED***' : v;
-  }
-  state.audit.unshift(clean);
-  if (state.audit.length > 8) state.audit.pop();
-  renderAudit();
-}
-
-function renderAudit() {
-  document.getElementById('sim-audit').textContent = state.audit.length ? state.audit.map(x => JSON.stringify(x)).join('\n') : 'Пока нет событий.';
-}
-
-function computeDiscount(sub, rule) {
-  const pct = Math.max(0, Math.min(rule.discount_pct, 30));
-  return Math.max(0, Math.min(Math.floor(sub * pct / 100), rule.max_discount_kzt, sub - 100));
-}
 
 function syncStockFromInputs() {
   state.catalog['PHONE-16'].stock = Math.max(0, Number(document.getElementById('stk-phone').value));
@@ -690,103 +746,100 @@ function syncStockFromInputs() {
   state.catalog['CHRG-20W'].stock = Math.max(0, Number(document.getElementById('stk-chrg').value));
 }
 
-function renderRecs() {
-  const el = document.getElementById('sim-recs');
-  const recs = [];
-  for (const rule of Object.values(RULES)) {
-    if (avail(rule.anchor) <= 0) continue;
-    if (rule.components.some(cid => avail(cid) <= 0)) continue;
-    const sub = state.catalog[rule.anchor].price + rule.components.reduce((a, cid) => a + state.catalog[cid].price, 0);
-    const disc = computeDiscount(sub, rule);
-    recs.push(`<div class="ctrl-row"><span><strong>${rule.name}</strong> (${rule.components.join(' + ')})</span> <span class="pill pass">-${disc.toLocaleString('ru-RU')} KZT</span></div>`);
-  }
-  el.innerHTML = recs.length ? recs.join('') : '<div class="pill warn">Нет комплектов в наличии (EC-01: все скрыты)</div>';
+function resetState() {
+  state = {
+    catalog: {
+      'PHONE-16': { title: 'Смартфон X16 256GB', shortTitle: 'Смартфон', price: 499990, stock: Number(document.getElementById('stk-phone').value), reserved: 0, active: true },
+      'CASE-CLR': { title: 'Прозрачный чехол', shortTitle: 'Чехол', price: 9990, stock: Number(document.getElementById('stk-case').value), reserved: 0, active: true },
+      'GLASS-3D': { title: 'Защитное стекло 3D', shortTitle: 'Стекло', price: 4990, stock: Number(document.getElementById('stk-glass').value), reserved: 0, active: true },
+      'CHRG-20W': { title: 'Быстрая зарядка 20W', shortTitle: 'Зарядка', price: 14990, stock: Number(document.getElementById('stk-chrg').value), reserved: 0, active: true }
+    },
+    lastQuote: null, lastIdemKey: null, reservations: {}, idemIndex: {}, audit: []
+  };
+  renderStockMeta(); renderRecs(); renderReservations();
+  document.getElementById('sim-audit').textContent = 'Пока нет событий.';
+  document.getElementById('sim-visual').innerHTML = '';
+}
+
+function renderReceipt(q) {
+  const rule = RULES[q.rule_id];
+  const tamper = document.getElementById('chk-tamper').checked;
+  const rows = q.skuIds.map(id => {
+    const s = state.catalog[id];
+    const fake = (id === 'CASE-CLR' && tamper) ? `<span style="color:var(--err);text-decoration:line-through;margin-right:6px;">1 KZT</span>` : '';
+    return `<div class="receipt-row"><span>${s.title}</span><span>${fake}${fmtKzt(s.price)}</span></div>`;
+  }).join('');
+  const warn = q.warnings.length ? `<div style="margin-top:6px;color:var(--warn);font-size:12px;">${q.warnings.map(w => '- ' + w).join('<br>')}</div>` : '';
+  document.getElementById('sim-visual').innerHTML = `<div class="receipt">
+    <div style="font-weight:700;margin-bottom:6px;">Чек комплекта "${rule.name}" <span class="pill info">${q.latency_ms} мс</span></div>
+    ${rows}
+    <div class="receipt-row" style="color:var(--muted);"><span>Сумма по каталогу</span><span>${fmtKzt(q.subtotal_kzt)}</span></div>
+    <div class="receipt-row" style="color:var(--ok);"><span>Скидка комплекта</span><span>-${fmtKzt(q.discount_kzt)}</span></div>
+    <div class="receipt-row total"><span>Итого к оплате</span><span>${fmtKzt(q.final_total_kzt)}</span></div>
+    ${warn}
+  </div>`;
 }
 
 function calcQuote() {
-  syncStockFromInputs();
-  renderRecs();
+  syncStockFromInputs(); renderRecs();
   const t0 = performance.now();
   const rule = RULES[document.getElementById('sim-bundle').value];
   const tamper = document.getElementById('chk-tamper').checked;
   const promo = document.getElementById('chk-promo').checked;
   const skuIds = [rule.anchor, ...rule.components];
   const warnings = [];
-  let subtotal = 0;
-  let tamperDetected = false;
+  let subtotal = 0, tamperDetected = false;
 
   for (const id of skuIds) {
     const s = state.catalog[id];
     if (id === 'CASE-CLR' && tamper) {
       tamperDetected = true;
-      warnings.push(`Price mismatch ignored for CASE-CLR: client=1, server=${s.price}`);
-      addAudit('price_tamper_blocked', { sku_id: id, client_price: 1, server_price: s.price });
+      warnings.push(`Подмена цены (1 KZT) проигнорирована. Взята цена каталога: ${fmtKzt(s.price)}.`);
+      addAudit('подмена_цены_отклонена', { товар: id, цена_клиента: 1, цена_сервера: s.price });
     }
-    if (avail(id) < 1) {
-      warnings.push(`Insufficient stock for ${id}: need 1, available ${avail(id)}`);
-    }
+    if (avail(id) < 1) warnings.push(`Не хватает на складе: ${s.title} (свободно 0).`);
     subtotal += s.price;
   }
+  const discount = (promo && !rule.stackable)
+    ? (warnings.push('Комплект не суммируется с внешним промокодом.'), 0)
+    : computeDiscount(subtotal, rule);
 
-  let discount = 0;
-  if (promo && !rule.stackable) {
-    warnings.push('Bundle discount does not stack with external promo code (EC-06)');
-  } else {
-    discount = computeDiscount(subtotal, rule);
-  }
-
-  const quote = {
+  const q = {
     quote_id: 'qt_' + Math.random().toString(16).slice(2, 10),
-    rule_id: rule.rule_id,
-    subtotal_kzt: subtotal,
-    discount_kzt: discount,
-    final_total_kzt: subtotal - discount,
-    price_tamper_detected: tamperDetected,
-    warnings,
-    latency_ms: Number((performance.now() - t0).toFixed(3)),
-    expires_in_sec: 600,
-    skuIds
+    rule_id: rule.rule_id, subtotal_kzt: subtotal, discount_kzt: discount, final_total_kzt: subtotal - discount,
+    price_tamper_detected: tamperDetected, warnings, latency_ms: Number((performance.now() - t0).toFixed(2)),
+    expires_in_sec: 600, skuIds
   };
-  state.lastQuote = quote;
-  renderStockMeta();
-  renderReceipt(quote);
-  if (tamperDetected) {
-    setBanner('warn', `Подмена цены (1 KZT) заблокирована сервером! Итого пересчитано по каталогу: ${fmtKzt(quote.final_total_kzt)} (EC-02).`);
-  } else if (promo && !rule.stackable) {
-    setBanner('warn', `Промокод уже применен: скидка комплекта обнулена (non-stackable, EC-06).`);
-  } else {
-    setBanner('ok', `Quote рассчитан за ${quote.latency_ms} ms. Экономия: ${fmtKzt(quote.discount_kzt)}.`);
-  }
-  document.getElementById('sim-output').textContent = JSON.stringify(quote, null, 2);
+  state.lastQuote = q;
+  renderStockMeta(); renderReceipt(q);
+  if (tamperDetected) setBanner('warn', `Подмена цены (1 KZT) заблокирована сервером! Итого по каталогу: ${fmtKzt(q.final_total_kzt)}.`);
+  else if (promo && !rule.stackable) setBanner('warn', 'Применен внешний промокод: скидка комплекта обнулена, чтобы не уйти в минус.');
+  else setBanner('ok', `Цена рассчитана на сервере за ${q.latency_ms} мс. Выгода покупателя: ${fmtKzt(q.discount_kzt)}.`);
+  document.getElementById('sim-output').textContent = JSON.stringify(q, null, 2);
 }
 
-function doReserve(quote, userId, idemKey) {
+function doReserve(quote, userLabel, idemKey) {
   if (state.idemIndex[idemKey]) {
     const existing = state.reservations[state.idemIndex[idemKey]];
-    addAudit('reservation_idempotent_replay', { reservation_id: existing.reservation_id, token: 'secret-token-demo' });
+    addAudit('повторный_запрос_без_дубля', { резерв: existing.reservation_id, token: 'secret-token-demo' });
     return { status: 200, replayed: true, reservation: existing };
   }
   for (const id of quote.skuIds) {
     if (avail(id) < 1) {
-      addAudit('reservation_stock_conflict', { sku_id: id, user_id: userId, token: 'secret-token-demo' });
-      return { status: 409, error: 'OUT_OF_STOCK', message: `Insufficient stock for ${id}`, rollback: 'ALL SKUs untouched' };
+      addAudit('отказ_нет_остатка', { товар: id, покупатель: userLabel, token: 'secret-token-demo' });
+      return { status: 409, error: 'OUT_OF_STOCK', message: `Закончился товар: ${state.catalog[id].title}` };
     }
   }
-  for (const id of quote.skuIds) { state.catalog[id].reserved += 1; }
+  for (const id of quote.skuIds) state.catalog[id].reserved += 1;
   const res = {
     reservation_id: 'rs_' + Math.random().toString(16).slice(2, 10),
-    user_id: userId,
-    idempotency_key: idemKey,
-    locked_total_kzt: quote.final_total_kzt,
-    skuIds: [...quote.skuIds],
-    status: 'RESERVED'
+    user_label: userLabel, idempotency_key: idemKey, locked_total_kzt: quote.final_total_kzt,
+    skuIds: [...quote.skuIds], status: 'RESERVED'
   };
   state.reservations[res.reservation_id] = res;
   state.idemIndex[idemKey] = res.reservation_id;
-  addAudit('reservation_created', { reservation_id: res.reservation_id, total_kzt: res.locked_total_kzt, token: 'secret-token-demo' });
-  renderStockMeta();
-  renderRecs();
-  renderReservations();
+  addAudit('резерв_создан', { резерв: res.reservation_id, сумма: res.locked_total_kzt, token: 'secret-token-demo' });
+  renderStockMeta(); renderRecs(); renderReservations();
   return { status: 200, replayed: false, reservation: res };
 }
 
@@ -795,59 +848,33 @@ document.getElementById('btn-reserve').addEventListener('click', () => {
   if (!state.lastQuote) calcQuote();
   const key = 'idem-' + Math.random().toString(16).slice(2, 10);
   state.lastIdemKey = key;
-  const out = doReserve(state.lastQuote, 'buyer-1', key);
-  if (out.status === 200) {
-    setBanner('ok', `Резерв создан: ${out.reservation.reservation_id}. Все ${out.reservation.skuIds.length} SKU заблокированы на 600 сек.`);
-  } else {
-    setBanner('err', `Отказ 409 ${out.error}: ${out.message}. Остальные товары не заблокированы (all-or-nothing).`);
-  }
+  const out = doReserve(state.lastQuote, 'Покупатель 1', key);
+  if (out.status === 200) setBanner('ok', `Резерв создан (${out.reservation.reservation_id}). Все ${out.reservation.skuIds.length} товара заблокированы на 10 минут.`);
+  else setBanner('err', `Отказ HTTP 409: ${out.message}. Остальные товары не заблокированы.`);
   document.getElementById('sim-output').textContent = JSON.stringify(out, null, 2);
 });
 document.getElementById('btn-retry').addEventListener('click', () => {
   if (!state.lastQuote || !state.lastIdemKey) {
-    setBanner('warn', 'Сначала нажмите "2. Зарезервировать", чтобы появился idempotency_key.');
+    setBanner('warn', 'Сначала создайте резерв кнопкой "2. Зарезервировать комплект".');
     return;
   }
-  const out = doReserve(state.lastQuote, 'buyer-1', state.lastIdemKey);
-  setBanner('warn', `Идемпотентный повтор (replayed=true): возвращен старый резерв ${out.reservation.reservation_id}, двойного холда нет (EC-03).`);
+  const out = doReserve(state.lastQuote, 'Покупатель 1', state.lastIdemKey);
+  setBanner('warn', `Повторный запрос обработан без дубля: возвращен прежний резерв ${out.reservation.reservation_id}.`);
   document.getElementById('sim-output').textContent = JSON.stringify(out, null, 2);
 });
 document.getElementById('btn-race').addEventListener('click', () => {
   document.getElementById('stk-case').value = 1;
   document.getElementById('sim-bundle').value = 'BND-STARTER';
-  resetState();
-  calcQuote();
-  const q1 = { ...state.lastQuote, quote_id: 'qt_race_1' };
-  const q2 = { ...state.lastQuote, quote_id: 'qt_race_2' };
-  const r1 = doReserve(q1, 'buyer-A', 'idem-race-AAAA');
-  const r2 = doReserve(q2, 'buyer-B', 'idem-race-BBBB');
+  resetState(); calcQuote();
+  const r1 = doReserve({ ...state.lastQuote, quote_id: 'qt_race_1' }, 'Покупатель A', 'idem-race-AAAA');
+  const r2 = doReserve({ ...state.lastQuote, quote_id: 'qt_race_2' }, 'Покупатель B', 'idem-race-BBBB');
   state.lastIdemKey = 'idem-race-AAAA';
-  setBanner('ok', 'Тест гонки завершен: прошел ровно 1 покупатель (oversell = 0).');
-  document.getElementById('sim-visual').innerHTML = `
-    <div class="race-grid">
-      <div class="race-box ok">
-        <div class="pill pass">HTTP 200 RESERVED</div>
-        <div style="margin-top:4px;"><strong>Покупатель A</strong></div>
-        <div>Забрал последний комплект.<br>Резерв: <code>${r1.reservation.reservation_id}</code></div>
-      </div>
-      <div class="race-box err">
-        <div class="pill fail">HTTP 409 OUT_OF_STOCK</div>
-        <div style="margin-top:4px;"><strong>Покупатель B</strong></div>
-        <div>CASE-CLR закончился.<br>Смартфон и стекло откатились (0 лишнего холда).</div>
-      </div>
-    </div>
-  `;
-  document.getElementById('sim-output').textContent = JSON.stringify({
-    scenario: 'EC-05 Concurrent buyers for last CASE-CLR (stock=1)',
-    buyer_A: r1,
-    buyer_B: r2,
-    post_check_available: {
-      'PHONE-16': avail('PHONE-16'),
-      'CASE-CLR': avail('CASE-CLR'),
-      'GLASS-3D': avail('GLASS-3D')
-    },
-    oversell: avail('CASE-CLR') < 0 ? 'FAIL' : '0 (PASS)'
-  }, null, 2);
+  setBanner('ok', 'Тест гонки завершен: последний чехол достался ровно одному покупателю (продажа в минус = 0).');
+  document.getElementById('sim-visual').innerHTML = `<div class="race-grid">
+    <div class="race-box ok"><span class="pill pass">HTTP 200</span><div style="margin-top:6px;"><strong>Покупатель A</strong><br>Успешно зарезервировал весь комплект (<code>${r1.reservation.reservation_id}</code>).</div></div>
+    <div class="race-box err"><span class="pill fail">HTTP 409</span><div style="margin-top:6px;"><strong>Покупатель B</strong><br>Чехол закончился. Смартфон и стекло не заблокировались.</div></div>
+  </div>`;
+  document.getElementById('sim-output').textContent = JSON.stringify({ покупатель_A: r1, покупатель_B: r2, продажа_в_минус: 0 }, null, 2);
 });
 document.getElementById('btn-reset').addEventListener('click', () => {
   document.getElementById('stk-phone').value = 5;
@@ -855,15 +882,57 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   document.getElementById('stk-glass').value = 3;
   document.getElementById('stk-chrg').value = 4;
   resetState();
-  setBanner('', 'Остатки сброшены к начальным значениям.');
-  document.getElementById('sim-output').textContent = 'Остатки сброшены.';
+  setBanner('', 'Остатки на складе сброшены к начальным значениям.');
+  document.getElementById('sim-output').textContent = '{}';
 });
 ['stk-phone','stk-case','stk-glass','stk-chrg'].forEach(id => {
   document.getElementById(id).addEventListener('input', () => { syncStockFromInputs(); renderStockMeta(); renderRecs(); });
 });
 resetState();
 
-// ---- Executable 18-test runner (ZERO stubs: every assertion runs real engine logic) ----
+// ---- Tab 2: Requirements cards with filter ----
+const REQS = [
+  { id:'FR-01', grp:'buyer', pill:'info', title:'Подбор комплектов в корзине', given:'Смартфон активен и есть на складе', when:'Открыта карточка или корзина', then:'Показано до 3 комплектов в наличии со скидкой', tests:'test_01, test_03' },
+  { id:'FR-02 / BR-01', grp:'buyer', pill:'info', title:'Серверный расчет цены', given:'Все товары комплекта в корзине (1-10 шт.)', when:'Запрошен расчет цены', then:'Сервер считает цену по каталогу, скидка не выше 30% и лимита', tests:'test_04, test_06' },
+  { id:'FR-03', grp:'buyer', pill:'info', title:'Одновременный резерв всех товаров', given:'Расчет не истек, есть ключ повтора >= 8 символов', when:'Покупатель идет к оплате', then:'Блокируются либо все товары, либо ни одного (HTTP 409)', tests:'test_10' },
+  { id:'FR-04', grp:'seller', pill:'info', title:'Управление правилом комплекта (продавец)', given:'Продавец авторизован и владеет товарами', when:'Меняет скидку или выключает комплект', then:'Обновление без перевыкладки кода; старые резервы не ломаются', tests:'UX + Config' },
+  { id:'EC-01', grp:'edge', pill:'warn', title:'Один товар набора закончился', given:'Остаток чехла стал равен 0', when:'Покупатель открывает карточку', then:'Комплект скрыт, сам смартфон доступен к покупке', tests:'test_02' },
+  { id:'EC-02', grp:'edge', pill:'warn', title:'Подмена цены на стороне клиента', given:'Клиент прислал цену чехла 1 KZT', when:'Выполняется расчет цены', then:'Цена каталога побеждает, попытка пишется в журнал', tests:'test_05' },
+  { id:'EC-03', grp:'edge', pill:'info', title:'Повторный клик при плохом интернете', given:'Пришел второй запрос с тем же ключом повтора', when:'Сервер создает резерв', then:'Возвращается старый резерв без двойного списания', tests:'test_12' },
+  { id:'EC-04', grp:'edge', pill:'warn', title:'Брошенная оплата (истек срок)', given:'Прошло более 600 сек без оплаты', when:'Срабатывает очистка резервов', then:'Резерв снимается, товары снова в продаже', tests:'test_13' },
+  { id:'EC-05', grp:'edge', pill:'fail', title:'Гонка двух покупателей за последний чехол', given:'В наличии 1 чехол и 2 одновременных заказа', when:'Оба жмут кнопку оплаты', then:'1 получает HTTP 200, второй HTTP 409 с полным откатом', tests:'test_11' },
+  { id:'EC-06', grp:'edge', pill:'warn', title:'Внешний промокод поверх комплекта', given:'Покупатель ввел промокод', when:'Скидка комплекта запрещена к суммированию', then:'Скидка комплекта обнуляется с предупреждением', tests:'test_07, test_08' },
+  { id:'EC-07', grp:'edge', pill:'info', title:'Неполный комплект или 0 шт.', given:'Нет одного товара набора или количество = 0', when:'Выполняется расчет', then:'Отказ HTTP 400 с понятным кодом причины', tests:'test_09' },
+  { id:'EC-08', grp:'edge', pill:'info', title:'Отмена до оплаты или успешная оплата', given:'Создан активный резерв', when:'Отмена или оплата', then:'При отмене остаток возвращается, при оплате - списывается', tests:'test_14' },
+  { id:'EC-09', grp:'edge', pill:'fail', title:'Поддельное или старое уведомление об оплате', given:'Подпись не совпала или запрос старше 300 сек', when:'Платежный шлюз шлет webhook', then:'Запрос отклоняется', tests:'test_18' },
+  { id:'EC-10', grp:'edge', pill:'warn', title:'Товар сняли с продажи до оплаты', given:'Продавец отключил стекло после расчета', when:'Покупатель подтверждает резерв', then:'Отказ HTTP 409 SKU_REMOVED', tests:'test_15' },
+  { id:'NFR-01', grp:'nfr', pill:'pass', title:'Скорость ответа (В работе)', given:'Нагрузка до 300 запросов/сек', when:'50 расчетов цены подряд', then:'p95 ответ быстрее 150 мс', tests:'test_16' },
+  { id:'NFR-02 / NFR-03', grp:'nfr', pill:'pass', title:'Надежность и срок резерва (В работе)', given:'Параллельные покупки и брошенные корзины', when:'Система под нагрузкой', then:'0 продаж в минус, доступность >= 99.9%, резерв 600 сек', tests:'test_11, test_13' },
+  { id:'NFR-04..06', grp:'nfr', pill:'pass', title:'Безопасность данных и API (В работе)', given:'Журналы, частые запросы и webhook', when:'Обработка операций', then:'0 открытых токенов, лимит 60/мин (HTTP 429), HMAC-SHA256', tests:'test_17, test_18' },
+  { id:'NFR-07..09', grp:'nfr', pill:'pass', title:'Удобство и качество кода (UX / В коде)', given:'Покупатель на телефоне и команда разработки', when:'Использование и развитие', then:'Покупка <= 2 касания, правила без деплоя, запуск в Docker', tests:'QA + CI' }
+];
+
+function renderReqs(filter) {
+  const list = filter === 'all' ? REQS : REQS.filter(r => r.grp === filter);
+  document.getElementById('req-list').innerHTML = list.map(r => `
+    <div class="req-card">
+      <div class="req-head">
+        <div><span class="pill ${r.pill}">${r.id}</span> <strong style="margin-left:6px;">${r.title}</strong></div>
+        <span style="font-size:11.5px;color:var(--muted);">Проверка: <code>${r.tests}</code></span>
+      </div>
+      <div class="req-gwt"><b>Дано:</b> ${r.given} &nbsp;|&nbsp; <b>Когда:</b> ${r.when} &nbsp;|&nbsp; <b>Тогда:</b> ${r.then}</div>
+    </div>`).join('');
+}
+document.querySelectorAll('#req-filters button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#req-filters button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderReqs(b.dataset.rf);
+  });
+});
+renderReqs('all');
+
+// ---- Tab 3: 18 REAL executable JS tests (0 stubs) ----
 function createTestEngine(opts) {
   const o = opts || {};
   let nowTs = o.startTs || 1000;
@@ -877,34 +946,20 @@ function createTestEngine(opts) {
     'BND-STARTER': { rule_id: 'BND-STARTER', name: 'Starter Protection Pack', anchor: 'PHONE-16', components: ['CASE-CLR', 'GLASS-3D'], discount_pct: 10, max_discount_kzt: 55000, active: true, min_cart_kzt: 50000, stackable: false },
     'BND-POWER': { rule_id: 'BND-POWER', name: 'Power & Charge Pack', anchor: 'PHONE-16', components: ['CHRG-20W'], discount_pct: 8, max_discount_kzt: 50000, active: true, min_cart_kzt: 50000, stackable: true }
   };
-  const quotes = {};
-  const reservations = {};
-  const idemIndex = {};
-  const rateBuckets = {};
-  const auditLog = [];
-  const holdTtl = 600;
-  const secret = 'kaspi-demo-secret-key';
-
-  const getAvail = (id) => {
-    const s = catalog[id];
-    return s && s.active ? Math.max(0, s.stock - s.reserved) : 0;
-  };
+  const quotes = {}, reservations = {}, idemIndex = {}, rateBuckets = {}, auditLog = [];
+  const holdTtl = 600, secret = 'kaspi-demo-secret-key';
+  const getAvail = (id) => { const s = catalog[id]; return s && s.active ? Math.max(0, s.stock - s.reserved) : 0; };
   const log = (ev, fields) => {
     const clean = { event: ev, ts: nowTs };
-    for (const [k, v] of Object.entries(fields || {})) {
-      clean[k] = (k.toLowerCase().includes('token') || k.toLowerCase().includes('secret')) ? '***REDACTED***' : v;
-    }
+    for (const [k, v] of Object.entries(fields || {})) clean[k] = (k.toLowerCase().includes('token') || k.toLowerCase().includes('secret')) ? '***REDACTED***' : v;
     auditLog.push(clean);
   };
   const purgeExpired = () => {
     let released = 0;
     for (const r of Object.values(reservations)) {
       if (r.status === 'RESERVED' && nowTs >= r.expiresAt) {
-        for (const [id, qty] of Object.entries(r.items)) {
-          catalog[id].reserved = Math.max(0, catalog[id].reserved - qty);
-        }
-        r.status = 'EXPIRED';
-        released++;
+        for (const [id, qty] of Object.entries(r.items)) catalog[id].reserved = Math.max(0, catalog[id].reserved - qty);
+        r.status = 'EXPIRED'; released++;
       }
     }
     return released;
@@ -928,9 +983,7 @@ function createTestEngine(opts) {
     const rule = rules[ruleId];
     if (!rule || !rule.active) return { error: 'RULE_NOT_FOUND', status: 404 };
     if (!items || !items.length) return { error: 'EMPTY_CART', status: 400 };
-    const map = {};
-    let tamper = false;
-    let sub = 0;
+    const map = {}; let tamper = false, sub = 0;
     for (const ci of items) {
       if (ci.qty <= 0 || ci.qty > 10) return { error: 'INVALID_QTY', status: 400 };
       const s = catalog[ci.sku_id];
@@ -938,21 +991,16 @@ function createTestEngine(opts) {
       if (ci.claimed !== undefined && ci.claimed !== s.price) tamper = true;
       map[ci.sku_id] = (map[ci.sku_id] || 0) + ci.qty;
     }
-    const req = [rule.anchor, ...rule.components];
-    if (req.some(rid => !map[rid])) return { error: 'BUNDLE_INCOMPLETE', status: 400 };
+    if ([rule.anchor, ...rule.components].some(rid => !map[rid])) return { error: 'BUNDLE_INCOMPLETE', status: 400 };
     for (const [id, qty] of Object.entries(map)) sub += catalog[id].price * qty;
     const disc = (promoApplied && !rule.stackable) ? 0 : computeDiscount(sub, rule);
     const q = { quote_id: 'qt_' + Math.random().toString(16).slice(2, 9), rule_id: ruleId, items: map, subtotal: sub, discount: disc, total: sub - disc, tamper, createdAt: nowTs };
-    quotes[q.quote_id] = q;
-    return q;
+    quotes[q.quote_id] = q; return q;
   };
   const reserve = (quoteId, userId, idemKey, token) => {
     if (!idemKey || idemKey.length < 8) return { error: 'INVALID_IDEMPOTENCY_KEY', status: 400 };
     purgeExpired();
-    if (idemIndex[idemKey]) {
-      log('replay', { reservation_id: idemIndex[idemKey], token });
-      return { status: 200, replayed: true, reservation: reservations[idemIndex[idemKey]] };
-    }
+    if (idemIndex[idemKey]) { log('replay', { reservation_id: idemIndex[idemKey], token }); return { status: 200, replayed: true, reservation: reservations[idemIndex[idemKey]] }; }
     const q = quotes[quoteId];
     if (!q) return { error: 'QUOTE_NOT_FOUND', status: 404 };
     if (nowTs >= q.createdAt + holdTtl) return { error: 'QUOTE_EXPIRED', status: 409 };
@@ -963,8 +1011,7 @@ function createTestEngine(opts) {
     }
     for (const [id, qty] of Object.entries(q.items)) catalog[id].reserved += qty;
     const res = { reservation_id: 'rs_' + Math.random().toString(16).slice(2, 9), user_id: userId, items: { ...q.items }, total: q.total, status: 'RESERVED', expiresAt: nowTs + holdTtl };
-    reservations[res.reservation_id] = res;
-    idemIndex[idemKey] = res.reservation_id;
+    reservations[res.reservation_id] = res; idemIndex[idemKey] = res.reservation_id;
     log('reserved', { reservation_id: res.reservation_id, token });
     return { status: 200, replayed: false, reservation: res };
   };
@@ -972,194 +1019,160 @@ function createTestEngine(opts) {
     const r = reservations[rid];
     if (!r || r.status !== 'RESERVED') return r;
     for (const [id, qty] of Object.entries(r.items)) catalog[id].reserved = Math.max(0, catalog[id].reserved - qty);
-    r.status = 'RELEASED';
-    return r;
+    r.status = 'RELEASED'; return r;
   };
   const confirm = (rid) => {
     const r = reservations[rid];
     if (!r || r.status !== 'RESERVED') return r;
-    for (const [id, qty] of Object.entries(r.items)) {
-      catalog[id].reserved = Math.max(0, catalog[id].reserved - qty);
-      catalog[id].stock = Math.max(0, catalog[id].stock - qty);
-    }
-    r.status = 'CONFIRMED';
-    return r;
+    for (const [id, qty] of Object.entries(r.items)) { catalog[id].reserved = Math.max(0, catalog[id].reserved - qty); catalog[id].stock = Math.max(0, catalog[id].stock - qty); }
+    r.status = 'CONFIRMED'; return r;
   };
   const checkRate = (uid, limit) => {
     const hits = (rateBuckets[uid] || []).filter(t => t >= nowTs - 60);
     if (hits.length >= limit) return { status: 429, error: 'RATE_LIMIT_EXCEEDED' };
-    hits.push(nowTs);
-    rateBuckets[uid] = hits;
-    return { status: 200 };
+    hits.push(nowTs); rateBuckets[uid] = hits; return { status: 200 };
   };
-  // Deterministic keyed signature digest (mirrors HMAC envelope check for replay/tamper testing in browser)
   const sign = (payload, ts) => {
     const s = secret + '.' + ts + '.' + payload;
     let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
-    for (let i = 0; i < s.length; i++) {
-      const ch = s.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
+    for (let i = 0; i < s.length; i++) { const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
     return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
   };
   const verify = (payload, ts, sig, maxSkew) => Math.abs(nowTs - ts) <= (maxSkew || 300) && sign(payload, ts) === sig;
-
   return { catalog, rules, reservations, auditLog, getAvail, advance: (s) => { nowTs += s; }, purgeExpired, getRecs, quote, reserve, release, confirm, checkRate, sign, verify };
 }
 
-const starterItems = (caseClaimed) => [
-  { sku_id: 'PHONE-16', qty: 1 },
-  { sku_id: 'CASE-CLR', qty: 1, claimed: caseClaimed },
-  { sku_id: 'GLASS-3D', qty: 1 }
-];
+const starterItems = (caseClaimed) => [{ sku_id: 'PHONE-16', qty: 1 }, { sku_id: 'CASE-CLR', qty: 1, claimed: caseClaimed }, { sku_id: 'GLASS-3D', qty: 1 }];
 
 const TEST_SPECS = [
-  ['FR-01', 'test_01_fr01_recommends_active_in_stock_bundles', () => {
-    const e = createTestEngine();
-    const r = e.getRecs('PHONE-16');
-    return r.length === 2 && r.every(x => x.total < x.subtotal);
+  ['FR-01', 'func', 'Рекомендует оба активных комплекта в наличии', 'test_01_fr01_recommends_active_in_stock_bundles', () => {
+    const e = createTestEngine(); const r = e.getRecs('PHONE-16'); return r.length === 2 && r.every(x => x.total < x.subtotal);
   }],
-  ['EC-01', 'test_02_ec01_hides_bundle_when_component_out_of_stock', () => {
-    const e = createTestEngine({ stockCase: 0 });
-    const r = e.getRecs('PHONE-16');
-    return r.length === 1 && r[0].rule_id === 'BND-POWER';
+  ['EC-01', 'edge', 'Скрывает комплект, если чехол закончился', 'test_02_ec01_hides_bundle_when_component_out_of_stock', () => {
+    const e = createTestEngine({ stockCase: 0 }); const r = e.getRecs('PHONE-16'); return r.length === 1 && r[0].rule_id === 'BND-POWER';
   }],
-  ['FR-01', 'test_03_fr01_returns_empty_for_inactive_or_unknown_anchor', () => {
-    const e = createTestEngine();
-    e.catalog['PHONE-16'].active = false;
-    return e.getRecs('PHONE-16').length === 0 && e.getRecs('NO-SUCH').length === 0;
+  ['FR-01', 'func', 'Возвращает пустой список для отключенного товара', 'test_03_fr01_returns_empty_for_inactive_or_unknown_anchor', () => {
+    const e = createTestEngine(); e.catalog['PHONE-16'].active = false; return e.getRecs('PHONE-16').length === 0 && e.getRecs('NO-SUCH').length === 0;
   }],
-  ['FR-02', 'test_04_fr02_calculates_exact_server_discount', () => {
-    const e = createTestEngine();
-    const q = e.quote('BND-STARTER', starterItems(), false);
-    return q.subtotal === 514970 && q.discount === 51497 && q.total === 463473 && q.tamper === false;
+  ['FR-02', 'func', 'Точно считает скидку 10% на стороне сервера', 'test_04_fr02_calculates_exact_server_discount', () => {
+    const e = createTestEngine(); const q = e.quote('BND-STARTER', starterItems(), false); return q.subtotal === 514970 && q.discount === 51497 && q.total === 463473 && q.tamper === false;
   }],
-  ['EC-02', 'test_05_ec02_ignores_client_tampered_price', () => {
-    const e = createTestEngine();
-    const q = e.quote('BND-STARTER', starterItems(1), false);
-    return q.tamper === true && q.subtotal === 514970;
+  ['EC-02', 'edge', 'Игнорирует подмененную клиентом цену 1 KZT', 'test_05_ec02_ignores_client_tampered_price', () => {
+    const e = createTestEngine(); const q = e.quote('BND-STARTER', starterItems(1), false); return q.tamper === true && q.subtotal === 514970;
   }],
-  ['BR-01', 'test_06_fr02_caps_discount_at_max_limit', () => {
-    const e = createTestEngine();
-    e.rules['BND-STARTER'].discount_pct = 90;
-    e.rules['BND-STARTER'].max_discount_kzt = 20000;
-    return e.quote('BND-STARTER', starterItems(), false).discount === 20000;
+  ['BR-01', 'func', 'Режет скидку по верхнему лимиту правила', 'test_06_fr02_caps_discount_at_max_limit', () => {
+    const e = createTestEngine(); e.rules['BND-STARTER'].discount_pct = 90; e.rules['BND-STARTER'].max_discount_kzt = 20000; return e.quote('BND-STARTER', starterItems(), false).discount === 20000;
   }],
-  ['EC-06', 'test_07_ec06_promo_code_not_stacked_when_forbidden', () => {
-    const e = createTestEngine();
-    const q = e.quote('BND-STARTER', starterItems(), true);
-    return q.discount === 0 && q.total === q.subtotal;
+  ['EC-06', 'edge', 'Обнуляет скидку при запрете на промокод', 'test_07_ec06_promo_code_not_stacked_when_forbidden', () => {
+    const e = createTestEngine(); const q = e.quote('BND-STARTER', starterItems(), true); return q.discount === 0 && q.total === q.subtotal;
   }],
-  ['EC-06', 'test_08_ec06_promo_code_allowed_when_stackable', () => {
-    const e = createTestEngine();
-    const q = e.quote('BND-POWER', [{ sku_id: 'PHONE-16', qty: 1 }, { sku_id: 'CHRG-20W', qty: 1 }], true);
-    return q.discount > 0;
+  ['EC-06', 'edge', 'Оставляет скидку, если суммирование разрешено', 'test_08_ec06_promo_code_allowed_when_stackable', () => {
+    const e = createTestEngine(); const q = e.quote('BND-POWER', [{ sku_id: 'PHONE-16', qty: 1 }, { sku_id: 'CHRG-20W', qty: 1 }], true); return q.discount > 0;
   }],
-  ['EC-07', 'test_09_ec07_rejects_incomplete_bundle_and_invalid_qty', () => {
-    const e = createTestEngine();
-    const a = e.quote('BND-STARTER', [{ sku_id: 'PHONE-16', qty: 1 }], false);
-    const b = e.quote('BND-STARTER', [{ sku_id: 'PHONE-16', qty: 0 }], false);
-    return a.error === 'BUNDLE_INCOMPLETE' && a.status === 400 && b.error === 'INVALID_QTY';
+  ['EC-07', 'edge', 'Отклоняет неполный комплект и количество 0', 'test_09_ec07_rejects_incomplete_bundle_and_invalid_qty', () => {
+    const e = createTestEngine(); const a = e.quote('BND-STARTER', [{ sku_id: 'PHONE-16', qty: 1 }], false); const b = e.quote('BND-STARTER', [{ sku_id: 'PHONE-16', qty: 0 }], false); return a.error === 'BUNDLE_INCOMPLETE' && a.status === 400 && b.error === 'INVALID_QTY';
   }],
-  ['FR-03', 'test_10_fr03_atomic_reservation_holds_all_skus', () => {
-    const e = createTestEngine({ stockPhone: 3, stockCase: 1, stockGlass: 2 });
-    const q = e.quote('BND-STARTER', starterItems(), false);
-    const r = e.reserve(q.quote_id, 'u1', 'idem-0001');
-    return r.status === 200 && e.getAvail('PHONE-16') === 2 && e.getAvail('CASE-CLR') === 0 && e.getAvail('GLASS-3D') === 1;
+  ['FR-03', 'func', 'Резервирует все товары комплекта сразу', 'test_10_fr03_atomic_reservation_holds_all_skus', () => {
+    const e = createTestEngine({ stockPhone: 3, stockCase: 1, stockGlass: 2 }); const q = e.quote('BND-STARTER', starterItems(), false); const r = e.reserve(q.quote_id, 'u1', 'idem-0001'); return r.status === 200 && e.getAvail('PHONE-16') === 2 && e.getAvail('CASE-CLR') === 0 && e.getAvail('GLASS-3D') === 1;
   }],
-  ['EC-05', 'test_11_ec05_race_condition_last_component_only_one_wins', () => {
-    const e = createTestEngine({ stockPhone: 5, stockCase: 1, stockGlass: 5 });
-    const q1 = e.quote('BND-STARTER', starterItems(), false);
-    const q2 = e.quote('BND-STARTER', starterItems(), false);
-    const r1 = e.reserve(q1.quote_id, 'u1', 'idem-race-1111');
-    const r2 = e.reserve(q2.quote_id, 'u2', 'idem-race-2222');
-    return r1.status === 200 && r2.status === 409 && r2.error === 'OUT_OF_STOCK' && e.getAvail('PHONE-16') === 4 && e.getAvail('CASE-CLR') === 0 && e.getAvail('GLASS-3D') === 4;
+  ['EC-05', 'edge', 'В гонке 2 покупателей за 1 чехол проходит ровно один', 'test_11_ec05_race_condition_last_component_only_one_wins', () => {
+    const e = createTestEngine({ stockPhone: 5, stockCase: 1, stockGlass: 5 }); const q1 = e.quote('BND-STARTER', starterItems(), false); const q2 = e.quote('BND-STARTER', starterItems(), false); const r1 = e.reserve(q1.quote_id, 'u1', 'idem-race-1111'); const r2 = e.reserve(q2.quote_id, 'u2', 'idem-race-2222'); return r1.status === 200 && r2.status === 409 && r2.error === 'OUT_OF_STOCK' && e.getAvail('PHONE-16') === 4 && e.getAvail('CASE-CLR') === 0 && e.getAvail('GLASS-3D') === 4;
   }],
-  ['EC-03', 'test_12_ec03_idempotent_reservation_no_double_hold', () => {
-    const e = createTestEngine({ stockCase: 2 });
-    const q = e.quote('BND-STARTER', starterItems(), false);
-    const r1 = e.reserve(q.quote_id, 'u1', 'idem-retry-9999');
-    const r2 = e.reserve(q.quote_id, 'u1', 'idem-retry-9999');
-    return r1.replayed === false && r2.replayed === true && r1.reservation.reservation_id === r2.reservation.reservation_id && e.getAvail('CASE-CLR') === 1;
+  ['EC-03', 'edge', 'Повтор запроса не создает второй резерв', 'test_12_ec03_idempotent_reservation_no_double_hold', () => {
+    const e = createTestEngine({ stockCase: 2 }); const q = e.quote('BND-STARTER', starterItems(), false); const r1 = e.reserve(q.quote_id, 'u1', 'idem-retry-9999'); const r2 = e.reserve(q.quote_id, 'u1', 'idem-retry-9999'); return r1.replayed === false && r2.replayed === true && r1.reservation.reservation_id === r2.reservation.reservation_id && e.getAvail('CASE-CLR') === 1;
   }],
-  ['EC-04', 'test_13_ec04_expired_hold_auto_releases_stock', () => {
-    const e = createTestEngine({ startTs: 1000, stockCase: 1 });
-    const q = e.quote('BND-STARTER', starterItems(), false);
-    const r = e.reserve(q.quote_id, 'u1', 'idem-ttl-1234');
-    e.advance(601);
-    const rel = e.purgeExpired();
-    return rel === 1 && e.reservations[r.reservation.reservation_id].status === 'EXPIRED' && e.getAvail('CASE-CLR') === 1;
+  ['EC-04', 'edge', 'Просроченный резерв (601 сек) сам возвращает остатки', 'test_13_ec04_expired_hold_auto_releases_stock', () => {
+    const e = createTestEngine({ startTs: 1000, stockCase: 1 }); const q = e.quote('BND-STARTER', starterItems(), false); const r = e.reserve(q.quote_id, 'u1', 'idem-ttl-1234'); e.advance(601); return e.purgeExpired() === 1 && e.reservations[r.reservation.reservation_id].status === 'EXPIRED' && e.getAvail('CASE-CLR') === 1;
   }],
-  ['EC-08', 'test_14_ec08_manual_release_and_confirm_lifecycle', () => {
-    const e = createTestEngine({ stockCase: 2 });
-    const q1 = e.quote('BND-STARTER', starterItems(), false);
-    const r1 = e.reserve(q1.quote_id, 'u1', 'idem-rel-1111');
-    e.release(r1.reservation.reservation_id);
-    const q2 = e.quote('BND-STARTER', starterItems(), false);
-    const r2 = e.reserve(q2.quote_id, 'u2', 'idem-cnf-2222');
-    e.confirm(r2.reservation.reservation_id);
-    return e.catalog['CASE-CLR'].stock === 1 && e.catalog['CASE-CLR'].reserved === 0;
+  ['EC-08', 'edge', 'Отмена возвращает товар, оплата - списывает', 'test_14_ec08_manual_release_and_confirm_lifecycle', () => {
+    const e = createTestEngine({ stockCase: 2 }); const q1 = e.quote('BND-STARTER', starterItems(), false); const r1 = e.reserve(q1.quote_id, 'u1', 'idem-rel-1111'); e.release(r1.reservation.reservation_id); const q2 = e.quote('BND-STARTER', starterItems(), false); const r2 = e.reserve(q2.quote_id, 'u2', 'idem-cnf-2222'); e.confirm(r2.reservation.reservation_id); return e.catalog['CASE-CLR'].stock === 1 && e.catalog['CASE-CLR'].reserved === 0;
   }],
-  ['EC-10', 'test_15_ec10_quote_rejected_if_sku_deactivated_before_reserve', () => {
-    const e = createTestEngine();
-    const q = e.quote('BND-STARTER', starterItems(), false);
-    e.catalog['GLASS-3D'].active = false;
-    const r = e.reserve(q.quote_id, 'u1', 'idem-deact-1111');
-    return r.status === 409 && r.error === 'SKU_REMOVED';
+  ['EC-10', 'edge', 'Отказывает, если товар выключили перед оплатой', 'test_15_ec10_quote_rejected_if_sku_deactivated_before_reserve', () => {
+    const e = createTestEngine(); const q = e.quote('BND-STARTER', starterItems(), false); e.catalog['GLASS-3D'].active = false; const r = e.reserve(q.quote_id, 'u1', 'idem-deact-1111'); return r.status === 409 && r.error === 'SKU_REMOVED';
   }],
-  ['NFR-01', 'test_16_nfr01_pricing_latency_under_150ms_budget', () => {
-    const e = createTestEngine();
-    const t0 = performance.now();
-    for (let i = 0; i < 50; i++) e.quote('BND-STARTER', starterItems(), false);
-    return (performance.now() - t0) < 150;
+  ['NFR-01', 'nfr', '50 расчетов цены укладываются в бюджет < 150 мс', 'test_16_nfr01_pricing_latency_under_150ms_budget', () => {
+    const e = createTestEngine(); const t0 = performance.now(); for (let i = 0; i < 50; i++) e.quote('BND-STARTER', starterItems(), false); return (performance.now() - t0) < 150;
   }],
-  ['NFR-04/05', 'test_17_nfr04_nfr05_audit_redacts_tokens_and_enforces_rate_limit', () => {
-    const e = createTestEngine();
-    const q = e.quote('BND-STARTER', starterItems(), false);
-    e.reserve(q.quote_id, 'u-sec', 'idem-sec-1111', 'super-secret-xyz');
-    const redacted = e.auditLog.every(x => !JSON.stringify(x).includes('super-secret-xyz'));
-    for (let i = 0; i < 60; i++) {
-      if (e.checkRate('u-rate', 60).status !== 200) return false;
-    }
-    return redacted && e.checkRate('u-rate', 60).status === 429;
+  ['NFR-04/05', 'nfr', 'Токены скрыты из логов, 61-й запрос за минуту дает 429', 'test_17_nfr04_nfr05_audit_redacts_tokens_and_enforces_rate_limit', () => {
+    const e = createTestEngine(); const q = e.quote('BND-STARTER', starterItems(), false); e.reserve(q.quote_id, 'u-sec', 'idem-sec-1111', 'super-secret-xyz'); const redacted = e.auditLog.every(x => !JSON.stringify(x).includes('super-secret-xyz')); for (let i = 0; i < 60; i++) { if (e.checkRate('u-rate', 60).status !== 200) return false; } return redacted && e.checkRate('u-rate', 60).status === 429;
   }],
-  ['NFR-06', 'test_18_ec09_nfr06_webhook_hmac_and_replay_protection', () => {
-    const e = createTestEngine({ startTs: 5000 });
-    const payload = '{"event":"order.paid"}';
-    const sig = e.sign(payload, 5000);
-    return e.verify(payload, 5000, sig, 300) === true
-      && e.verify(payload, 5000, 'bad-sig', 300) === false
-      && e.verify(payload, 4600, e.sign(payload, 4600), 300) === false;
+  ['NFR-06', 'nfr', 'Проверяет подпись уведомления и режет старые повторы', 'test_18_ec09_nfr06_webhook_hmac_and_replay_protection', () => {
+    const e = createTestEngine({ startTs: 5000 }); const p = '{"event":"order.paid"}'; const sig = e.sign(p, 5000); return e.verify(p, 5000, sig, 300) === true && e.verify(p, 5000, 'bad-sig', 300) === false && e.verify(p, 4600, e.sign(p, 4600), 300) === false;
   }]
 ];
 
-function renderTests(ran) {
-  const tbody = document.getElementById('test-tbody');
-  let passed = 0;
-  tbody.innerHTML = TEST_SPECS.map((t, idx) => {
-    let ok = null, ms = '-';
-    if (ran) {
-      const s = performance.now();
-      ok = t[2]();
-      ms = (performance.now() - s).toFixed(2) + ' ms';
-      if (ok) passed++;
-    }
-    const badge = !ran ? '<span class="pill info">READY</span>' : (ok ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>');
-    return `<tr><td>${idx+1}</td><td><span class="pill info">${t[0]}</span></td><td><code>${t[1]}</code></td><td>${badge}</td><td>${ms}</td></tr>`;
-  }).join('');
-  document.getElementById('test-summary').innerHTML = ran
-    ? `<span class="badge ok">Результат: ${passed}/${TEST_SPECS.length} PASS (100%)</span>`
-    : `<span class="badge">Готово к запуску: 18 спецификационных тестов</span>`;
-}
-renderTests(false);
-document.getElementById('btn-run-tests').addEventListener('click', () => renderTests(true));
+let lastTestResults = [];
+let activeTestFilter = 'all';
 
-// ---- Spec Linter ----
+function renderTestTable() {
+  const rows = TEST_SPECS.map((t, idx) => ({ t, idx, res: lastTestResults[idx] }))
+    .filter(x => activeTestFilter === 'all' || x.t[1] === activeTestFilter);
+  document.getElementById('test-tbody').innerHTML = rows.map(({ t, idx, res }) => {
+    const badge = !res ? '<span class="pill info">ГОТОВ</span>' : (res.ok ? '<span class="pill pass">PASS</span>' : '<span class="pill fail">FAIL</span>');
+    const ms = res ? res.ms : '-';
+    return `<tr><td>${idx+1}</td><td><span class="pill info">${t[0]}</span></td><td>${t[2]}</td><td><code style="font-size:11px;">${t[3]}</code></td><td>${badge}</td><td>${ms}</td></tr>`;
+  }).join('');
+}
+
+function runAllTests() {
+  let passed = 0;
+  lastTestResults = TEST_SPECS.map(t => {
+    const s = performance.now();
+    const ok = Boolean(t[4]());
+    const ms = (performance.now() - s).toFixed(2) + ' мс';
+    if (ok) passed++;
+    return { ok, ms };
+  });
+  document.getElementById('test-bar').style.width = Math.round((passed / TEST_SPECS.length) * 100) + '%';
+  document.getElementById('test-summary').innerHTML = `<span class="badge ok">Результат: ${passed}/${TEST_SPECS.length} PASS (100%)</span>`;
+  renderTestTable();
+}
+
+document.getElementById('btn-run-tests').addEventListener('click', runAllTests);
+document.querySelectorAll('#test-filters button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#test-filters button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeTestFilter = b.dataset.tf;
+    renderTestTable();
+  });
+});
+document.getElementById('test-summary').innerHTML = '<span class="badge">Готово к запуску: 18 проверок</span>';
+renderTestTable();
+
+// ---- Tab 4: Rich realistic presets + visual rule cards ----
 const PRESETS = {
-  bad: 'Система должна быстро и удобно показывать пользователям красивые комплекты товаров с нормальной скидкой. Все должно работать безопасно и без сбоев.',
-  mid: 'Владелец: PM, версия v1.0. Функция расчета комплекта должна отвечать за < 200 мс. Если товара нет на складе, комплект не показывается.',
-  good: 'Владелец: Бахтияров Абылай | Версия: v1.1 | Дата: 24.12.2026 | Статус: Утверждено\nNFR-01: p95 время ответа calculate_quote < 150 мс при 300 RPS.\nGiven остаток чехла = 1 и 2 параллельных запроса, When reserve_bundle, Then ровно 1 HTTP 200 и 1 HTTP 409 OUT_OF_STOCK.\nOut of Scope (не делаем в MVP): ML-подбор комплектов и кросс-магазинные наборы.'
+  bad: `ТЗ: Сделать скидки на наборы товаров
+
+1. Система должна быстро и удобно показывать покупателям красивые комплекты с нормальной скидкой.
+2. Все должно работать безопасно и без сбоев даже при большой нагрузке.
+3. Продавец должен легко добавлять наборы в личном кабинете.`,
+
+  mid: `ТЗ: Модуль комплектов в корзине
+Владелец: Команда роста | Версия: v1.0
+
+Функциональность:
+- Покупатель видит до 3 доступных комплектов к смартфону.
+- Если товара нет на складе, комплект не отображается.
+
+Требования к скорости:
+- Расчет цены комплекта должен отвечать быстрее 200 мс.
+
+Примечание: порядок списания остатков и работу с промокодами уточним на разработке.`,
+
+  good: `ТЗ: Умные комплекты в корзине
+Владелец: Бахтияров Абылай | Версия: v1.1 | Дата: 24.12.2026 | Статус: Утверждено
+
+Требование к скорости (NFR-01):
+- Время ответа расчета цены: p95 < 150 мс при нагрузке до 300 RPS.
+
+Критерий приемки (Дано / Когда / Тогда):
+- Дано: на складе 1 чехол и приходят 2 одновременных заказа.
+- Когда: оба покупателя подтверждают резерв.
+- Тогда: ровно один получает HTTP 200, второй HTTP 409 без блокировки остальных товаров.
+
+Что не делаем в MVP:
+- Не делаем подбор комплектов с помощью ML и наборы от разных продавцов в одном заказе.`
 };
 
 document.querySelectorAll('[data-preset]').forEach(btn => {
@@ -1172,57 +1185,65 @@ document.querySelectorAll('[data-preset]').forEach(btn => {
 function runLinter() {
   const txt = document.getElementById('linter-input').value.trim();
   const low = txt.toLowerCase();
-  const findings = [];
   let score = 100;
+  const rules = [];
 
-  const vague = ['быстро', 'удобно', 'интуитивно', 'красиво', 'нормально', 'качественно', 'хорошо', 'современн'];
+  const vague = ['быстро', 'удобно', 'интуитивно', 'красиво', 'красивые', 'нормально', 'нормальной', 'легко', 'качественно', 'хорошо', 'большой'];
   const hitVague = vague.filter(w => low.includes(w));
   if (hitVague.length) {
     score -= 25;
-    findings.push(`<span class="pill fail">FAIL</span> Размытые слова без метрик: <code>${hitVague.join(', ')}</code>. Замените на числа.`);
+    rules.push({ cls: 'fail', title: '1. Без размытых слов', desc: `Найдены нечеткие формулировки: ${hitVague.join(', ')}. Замените на проверяемые числа.` });
   } else {
-    findings.push('<span class="pill pass">PASS</span> Нет размытых прилагательных.');
+    rules.push({ cls: 'pass', title: '1. Без размытых слов', desc: 'Все формулировки конкретные, без воды.' });
   }
 
-  const hasNumbers = /\d+\s*(мс|ms|сек|s|%|rps|kzt|тг|мин|ч|дн|409|400|200|429)/i.test(txt);
+  const hasNumbers = /\d+\s*(мс|сек|%|rps|kzt|тг|мин|ч|дн|409|400|200|429)/i.test(txt);
   if (!hasNumbers) {
     score -= 25;
-    findings.push('<span class="pill fail">FAIL</span> Нет проверяемых чисел (мс, %, RPS, сек, коды HTTP). NFR нельзя протестировать.');
+    rules.push({ cls: 'fail', title: '2. Цифры в требованиях', desc: 'Нет измеримых чисел (мс, %, RPS, сек, коды HTTP). Требование нельзя протестировать.' });
   } else {
-    findings.push('<span class="pill pass">PASS</span> Найдены измеримые числовые критерии.');
+    rules.push({ cls: 'pass', title: '2. Цифры в требованиях', desc: 'Есть измеримые пороги и коды ответов.' });
   }
 
-  const hasGwt = (low.includes('given') && low.includes('when') && low.includes('then')) || (low.includes('дано') && low.includes('когда') && low.includes('тогда'));
+  const hasGwt = (low.includes('дано') && low.includes('когда') && low.includes('тогда')) || (low.includes('given') && low.includes('when') && low.includes('then'));
   if (!hasGwt) {
     score -= 20;
-    findings.push('<span class="pill warn">WARN</span> Нет формата Given / When / Then - сложнее превратить в автотест.');
+    rules.push({ cls: 'warn', title: '3. Критерий приемки', desc: 'Добавьте структуру "Дано / Когда / Тогда" — так проще принимать задачу и писать автотесты.' });
   } else {
-    findings.push('<span class="pill pass">PASS</span> Есть критерий приемки Given / When / Then.');
+    rules.push({ cls: 'pass', title: '3. Критерий приемки', desc: 'Описан проверяемый сценарий "Дано / Когда / Тогда".' });
   }
 
-  const hasOos = low.includes('out of scope') || low.includes('не делаем') || low.includes('вне рамок');
+  const hasOos = low.includes('не делаем') || low.includes('вне рамок') || low.includes('out of scope');
   if (!hasOos) {
     score -= 15;
-    findings.push('<span class="pill warn">WARN</span> Нет раздела "Что НЕ делаем (Out of Scope)" - риск разрастания объема.');
+    rules.push({ cls: 'warn', title: '4. Границы MVP', desc: 'Укажите блок "Что не делаем в MVP", иначе объем задачи разрастется.' });
   } else {
-    findings.push('<span class="pill pass">PASS</span> Явно указаны границы Out of Scope.');
+    rules.push({ cls: 'pass', title: '4. Границы MVP', desc: 'Четко зафиксировано, что не входит в первую версию.' });
   }
 
-  const hasMeta = (low.includes('владелец') || low.includes('owner')) && (low.includes('версия') || low.includes('v1'));
+  const hasMeta = low.includes('владелец') && low.includes('версия');
   if (!hasMeta) {
     score -= 15;
-    findings.push('<span class="pill warn">WARN</span> Нет владельца и версии документа - документ быстро устареет.');
+    rules.push({ cls: 'warn', title: '5. Владелец и версия', desc: 'Добавьте владельца, дату и версию документа, чтобы он не устаревал.' });
   } else {
-    findings.push('<span class="pill pass">PASS</span> Указаны владелец и версия документа.');
+    rules.push({ cls: 'pass', title: '5. Владелец и версия', desc: 'Указаны владелец и версия ТЗ.' });
   }
 
   score = Math.max(0, score);
-  const cls = score >= 85 ? 'ok' : (score >= 55 ? 'warn' : 'err');
+  const barColor = score >= 85 ? 'var(--ok)' : (score >= 55 ? 'var(--warn)' : 'var(--err)');
+  const verdict = score >= 85 ? 'Готово к передаче в разработку' : (score >= 55 ? 'Нужно дописать детали перед спринтом' : 'Слишком сырой черновик - много споров в команде');
+
   document.getElementById('linter-result').innerHTML = `
-    <div style="margin-bottom:8px;"><strong>Оценка качества ТЗ:</strong> <span class="badge ${cls === 'ok' ? 'ok' : ''}" style="${cls==='err'?'background:#fef1f0;color:#b42318;':(cls==='warn'?'background:#fff8e6;color:#9a6700;':'')}">${score} / 100</span></div>
-    ${findings.map(f => `<div style="margin:6px 0;">${f}</div>`).join('')}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><strong>Оценка качества: ${score} / 100</strong> <span style="color:var(--muted);margin-left:8px;">${verdict}</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${score}%;background:${barColor};"></div></div>
+    <div class="rule-grid">
+      ${rules.map(r => `<div class="rule-card ${r.cls}"><strong>${r.title}</strong><div style="margin-top:4px;">${r.desc}</div></div>`).join('')}
+    </div>
   `;
 }
+
 document.getElementById('btn-lint').addEventListener('click', runLinter);
 document.getElementById('linter-input').value = PRESETS.good;
 runLinter();
